@@ -340,21 +340,53 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             => new()
             {
                 Id = "main",
-                ProgrammingLanguages = new Dictionary<string, SkillLevelDataObject?>
-                {
-                    ["cSharp"] = new SkillLevelDataObject
+                Categories =
+                [
+                    new SkillCategoryDefinitionDataObject
                     {
-                        Description = "Primary language.",
-                        Level = 5,
-                        LevelText = "Expert"
+                        Key = "programmingLanguages",
+                        Icon = "code",
+                        Title = "Programming Languages",
+                        Skills =
+                        [
+                            new SkillDataObject
+                            {
+                                Key = "cSharp",
+                                Name = "C#",
+                                PopupName = "C#",
+                                Description = "Primary language.",
+                                Level = 5,
+                                LevelText = "Expert"
+                            },
+                            new SkillDataObject
+                            {
+                                Key = "bash",
+                                Name = "Bash",
+                                PopupName = "Bash"
+                            }
+                        ]
                     },
-                    ["bash"] = null
-                },
-                SoftSkills = new Dictionary<string, string?>
-                {
-                    ["reliability"] = "Reliability",
-                    ["criticalThinking"] = null
-                }
+                    new SkillCategoryDefinitionDataObject
+                    {
+                        Key = "softSkills",
+                        Icon = "people-group",
+                        Title = "Soft Skills",
+                        Skills =
+                        [
+                            new SkillDataObject
+                            {
+                                Key = "reliability",
+                                Name = "Reliability",
+                                Value = "Reliability"
+                            },
+                            new SkillDataObject
+                            {
+                                Key = "criticalThinking",
+                                Name = "Critical Thinking"
+                            }
+                        ]
+                    }
+                ]
             };
 
         private static ProfileSettings SampleProfile()

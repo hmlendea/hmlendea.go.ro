@@ -22,11 +22,10 @@ namespace PersonalPresentationWebsite.UnitTests.Presentation
         ];
 
         [Test]
-        public void GivenPresentAndNullAndMissingSkills_WhenListingVisibleSkills_ThenOnlyPresentSkillsAreVisible()
+        public void GivenPresentAndEmptySkills_WhenListingVisibleSkills_ThenOnlyPresentSkillsAreVisible()
         {
-            IEnumerable<SkillDefinition> visible = SkillsPresentation.VisibleSkills(
-                CategoryFor("programmingLanguages"),
-                SampleData());
+            IEnumerable<SkillDataObject> visible = SkillsPresentation.VisibleSkills(
+                CategoryFor("programmingLanguages", SampleCategories()));
 
             Assert.That(
                 visible.Select(skill => skill.Key),
@@ -34,11 +33,10 @@ namespace PersonalPresentationWebsite.UnitTests.Presentation
         }
 
         [Test]
-        public void GivenANullSoftSkillValue_WhenListingVisibleSkills_ThenItIsOmitted()
+        public void GivenAnEmptySoftSkillValue_WhenListingVisibleSkills_ThenItIsOmitted()
         {
-            IEnumerable<SkillDefinition> visible = SkillsPresentation.VisibleSkills(
-                CategoryFor("softSkills"),
-                SampleData());
+            IEnumerable<SkillDataObject> visible = SkillsPresentation.VisibleSkills(
+                CategoryFor("softSkills", SampleCategories()));
 
             Assert.That(
                 visible.Select(skill => skill.Key),
@@ -46,15 +44,9 @@ namespace PersonalPresentationWebsite.UnitTests.Presentation
         }
 
         [Test]
-        public void GivenNoSkillsData_WhenListingVisibleSkills_ThenNoSkillIsVisible()
-            => Assert.That(
-                SkillsPresentation.VisibleSkills(CategoryFor("programmingLanguages"), null),
-                Is.Empty);
-
-        [Test]
         public void GivenACategoryWithoutValues_WhenListingVisibleSkills_ThenNoSkillIsVisible()
             => Assert.That(
-                SkillsPresentation.VisibleSkills(CategoryFor("cloudAndDevOps"), SampleData()),
+                SkillsPresentation.VisibleSkills(CategoryFor("cloudAndDevOps", SampleCategories())),
                 Is.Empty);
 
         [TestCase(5, "Expert", "★★★★★\u2002Expert")]
@@ -72,61 +64,114 @@ namespace PersonalPresentationWebsite.UnitTests.Presentation
                 Is.EqualTo(expected));
 
         [Test]
-        public void GivenSkills_WhenReadingTheirValues_ThenNullAndMissingValuesAreDistinguished()
+        public void GivenSkills_WhenReadingTheirValues_ThenPresentAndEmptyValuesAreDistinguished()
         {
-            SkillCategoryDataObject data = SampleData();
-            SkillCategoryDefinition category = CategoryFor("programmingLanguages");
+            SkillDataObject cSharp = CategoryFor("programmingLanguages", SampleCategories())
+                .Skills.Single(skill => skill.Key == "cSharp");
+            SkillDataObject bash = CategoryFor("programmingLanguages", SampleCategories())
+                .Skills.Single(skill => skill.Key == "bash");
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(
-                    SkillsPresentation.LevelFor(category, "cSharp", data)?.Description,
-                    Is.EqualTo("Primary language."));
-                Assert.That(
-                    SkillsPresentation.LevelFor(category, "bash", data),
-                    Is.Null);
-                Assert.That(
-                    SkillsPresentation.LevelFor(category, "sql", data),
-                    Is.Null);
+                Assert.That(cSharp.Description, Is.EqualTo("Primary language."));
+                Assert.That(SkillsPresentation.HasSkillValue(cSharp), Is.True);
+                Assert.That(SkillsPresentation.HasSkillValue(bash), Is.False);
             }
         }
 
-        private static SkillCategoryDataObject SampleData()
-            => new()
-            {
-                Id = "main",
-                ProgrammingLanguages = new Dictionary<string, SkillLevelDataObject?>
+        private static IEnumerable<SkillCategoryDefinitionDataObject> SampleCategories()
+            =>
+            [
+                new SkillCategoryDefinitionDataObject
                 {
-                    ["cSharp"] = new SkillLevelDataObject
-                    {
-                        Description = "Primary language.",
-                        Level = 5,
-                        LevelText = "Expert"
-                    },
-                    ["bash"] = null,
-                    ["python"] = new SkillLevelDataObject
-                    {
-                        Description = "Scripting.",
-                        Level = 2,
-                        LevelText = "Intermediate"
-                    }
+                    Key = "programmingLanguages",
+                    Icon = "code",
+                    Title = "Programming Languages",
+                    Skills =
+                    [
+                        new SkillDataObject
+                        {
+                            Key = "cSharp",
+                            Name = "C#",
+                            PopupName = "C#",
+                            Description = "Primary language.",
+                            Level = 5,
+                            LevelText = "Expert"
+                        },
+                        new SkillDataObject
+                        {
+                            Key = "bash",
+                            Name = "Bash",
+                            PopupName = "Bash"
+                        },
+                        new SkillDataObject
+                        {
+                            Key = "python",
+                            Name = "Python",
+                            PopupName = "Python",
+                            Description = "Scripting.",
+                            Level = 2,
+                            LevelText = "Intermediate"
+                        }
+                    ]
                 },
-                SoftSkills = new Dictionary<string, string?>
+                new SkillCategoryDefinitionDataObject
                 {
-                    ["reliability"] = "Reliability",
-                    ["criticalThinking"] = null
+                    Key = "softSkills",
+                    Icon = "people-group",
+                    Title = "Soft Skills",
+                    Skills =
+                    [
+                        new SkillDataObject
+                        {
+                            Key = "reliability",
+                            Name = "Reliability",
+                            Value = "Reliability"
+                        },
+                        new SkillDataObject
+                        {
+                            Key = "criticalThinking",
+                            Name = "Critical Thinking"
+                        }
+                    ]
                 },
-                Certifications = new Dictionary<string, SkillLevelDataObject?>
+                new SkillCategoryDefinitionDataObject
                 {
-                    ["microsoftMcsd70483"] = new SkillLevelDataObject
-                    {
-                        Description = "Programming in C#.",
-                        LevelText = "Microsoft"
-                    }
+                    Key = "cloudAndDevOps",
+                    Icon = "cloud",
+                    Title = "Cloud & DevOps",
+                    Skills =
+                    [
+                        new SkillDataObject
+                        {
+                            Key = "aws",
+                            Name = "AWS",
+                            PopupName = "AWS"
+                        }
+                    ]
+                },
+                new SkillCategoryDefinitionDataObject
+                {
+                    Key = "certifications",
+                    Icon = "certificate",
+                    Title = "Certifications",
+                    Skills =
+                    [
+                        new SkillDataObject
+                        {
+                            Key = "microsoftMcsd70483",
+                            Name = "Microsoft MCSD 70-483",
+                            PopupName = "Microsoft MCSD 70-483",
+                            Description = "Programming in C#.",
+                            LevelText = "Microsoft"
+                        }
+                    ]
                 }
-            };
+            ];
 
-        private static SkillCategoryDefinition CategoryFor(string key)
-            => SkillsPresentation.Categories.First(category => category.Key == key);
+        private static SkillCategoryDefinitionDataObject CategoryFor(
+            string key,
+            IEnumerable<SkillCategoryDefinitionDataObject> categories)
+            => categories.First(category => category.Key == key);
     }
 }

@@ -65,7 +65,7 @@ My personal presentation website.
 ## 🚀 Usage
 
 Open [https://hmlendea.go.ro](https://hmlendea.go.ro) in a browser. The home page is one scrolling document organised into these sections:
-- **Impact:** figures for the open-source activity since December 2014
+- **Impact:** figures for the open-source activity since the configured GitHub registration month
 - **About:** a short professional introduction
 - **Portfolio:** a filterable gallery of featured projects, each opening a detailed view with star counts and the latest release tag
 - **Skills:** grouped technologies, each with an experience popup
@@ -119,10 +119,10 @@ The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | `dataStore` | `portfolioPath` | `string` | `Data/portfolio.json` | Yes | Path of the JSON data store holding the portfolio items. A relative path is resolved against the content root; an absolute path is used as configured. |
-| `dataStore` | `skillsPath` | `string` | `Data/skills.json` | Yes | Path of the JSON data store holding the skills values. A relative path is resolved against the content root; an absolute path is used as configured. Skill names, icons, and category titles are predefined in code; the JSON supplies only each skill's description and level. A skill whose value is `null` or whose key is missing is omitted from the interface, and a category with no remaining skills is omitted as well. |
+| `dataStore` | `skillsPath` | `string` | `Data/skills.json` | Yes | Path of the JSON data store holding the skills values. A relative path is resolved against the content root; an absolute path is used as configured. The JSON supplies each category's key, icon, and title and each skill's name, popup name, description, level, or soft-skill value. A skill with no popup value or description and level text is omitted from the interface, and a category with no remaining skills is omitted as well. |
 | `dataStore` | `timelinePath` | `string` | `Data/timeline.json` | Yes | Path of the JSON data store holding the timeline events. A relative path is resolved against the content root; an absolute path is used as configured. Each event supplies its title, date, description, and type. The date must be in `YYYY-MM-DD` format; a date of 1 January is displayed as the year alone. Events are displayed in descending date order (most recent first), alternating sides, keeping their file order among events sharing a date. The type selects a predefined badge and icon combination: `work`, `education`, `certification`, and `award`; an unknown type falls back to the `education` combination, and a date that is not in `YYYY-MM-DD` format causes the application to throw `FormatException` while rendering. |
 | `profile` | `name` | `string` | `""` | No | Display name shown in the page title, navigation brand, masthead heading, meta author tags, and copyright line. |
-| `profile` | `siteUrl` | `string` | `""` | No | Base URL of the site, without a trailing slash; used for the Open Graph and Twitter URL tags. |
+| `profile` | `siteUrl` | `string` | `""` | No | Base URL of the site, without a trailing slash; used for the Open Graph and Twitter URL tags and to generate the `sitemap.xml` and `robots.txt` responses. |
 | `profile` | `avatarUrl` | `string` | `""` | No | Avatar image shown in the masthead, used as the favicon, and referenced by the Open Graph and Twitter image tags. |
 | `profile` | `description` | `string` | `""` | No | Short professional description used for the Open Graph and Twitter description tags. |
 | `profile` | `emailAddress` | `string` | `""` | No | Contact e-mail address; the e-mail contact row is skipped when empty. The link address is derived from it. |
@@ -327,9 +327,9 @@ The repository hosts the ASP.NET Core project, its unit and integration test pro
 |-----------|---------|
 | `PersonalPresentationWebsite/` | The ASP.NET Core project that renders and serves the website. |
 | `PersonalPresentationWebsite/Components/` | Razor components, where `App.razor` is the HTML document, `Routes.razor` the router, and `Pages/` the individual pages. |
-| `PersonalPresentationWebsite/Endpoints/` | Minimal API endpoints that proxy the GitHub REST API. |
+| `PersonalPresentationWebsite/Endpoints/` | Minimal API endpoints that proxy the GitHub REST API and generate `sitemap.xml` and `robots.txt` from the configured site URL. |
 | `PersonalPresentationWebsite/Properties/` | Launch profiles used during local development. |
-| `PersonalPresentationWebsite/wwwroot/` | Static assets: stylesheets, scripts, images, `robots.txt`, and `sitemap.xml`. |
+| `PersonalPresentationWebsite/wwwroot/` | Static assets: stylesheets, scripts, and images. |
 | `PersonalPresentationWebsite/wwwroot/assets/img/funding/` | Logos of the supported funding platforms. |
 | `PersonalPresentationWebsite/wwwroot/css/` | Custom stylesheets layered on top of the theme. |
 | `PersonalPresentationWebsite/wwwroot/js/` | Progressive-enhancement scripts for filtering, popups, typewriter, and animation. |

@@ -59,11 +59,29 @@ namespace PersonalPresentationWebsite
                 .AddSingletonConfigurations(configuration)
                 .AddSingletonDataStores(contentRootPath);
             builder.Services.AddRazorComponents();
-            builder.Services.AddOutputCache(options => options.AddPolicy(
-                GitHubEndpoints.CachePolicyName,
-                policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes)).SetVaryByQuery([])
-            ));
 
+            RegisterOutputCaching(builder, cacheDurationInMinutes);
+            RegisterSettings(builder);
+            RegisterGitHubClient(builder);
+        }
+
+        private static void RegisterOutputCaching(
+            WebApplicationBuilder builder,
+            int cacheDurationInMinutes)
+            => builder.Services.AddOutputCache(options =>
+            {
+                options.AddPolicy(
+                    GitHubEndpoints.CachePolicyName,
+                    policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes)).SetVaryByQuery([])
+                );
+                options.AddPolicy(
+                    SitemapEndpoints.CachePolicyName,
+                    policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes))
+                );
+            });
+
+        private static void RegisterSettings(WebApplicationBuilder builder)
+        {
             FundingSettings fundingSettings = new();
             builder.Configuration
                 .GetSection(FundingSettings.SectionName)
@@ -81,8 +99,10 @@ namespace PersonalPresentationWebsite
                 .GetSection(GitHubSettings.SectionName)
                 .Bind(gitHubSettings);
             builder.Services.AddSingleton(gitHubSettings);
+        }
 
-            builder.Services.AddSingleton<HttpClient>(services =>
+        private static void RegisterGitHubClient(WebApplicationBuilder builder)
+            => builder.Services.AddSingleton<HttpClient>(services =>
             {
                 HttpClient client = HttpClientCreator.Create();
                 client.BaseAddress = new Uri("https://api.github.com/");
@@ -91,7 +111,6 @@ namespace PersonalPresentationWebsite
 
                 return client;
             });
-        }
 
         private static void ConfigurePipeline(WebApplication app)
         {
@@ -115,6 +134,7 @@ namespace PersonalPresentationWebsite
                 .Select(repository => $"repos/{repository.Repository}");
 
             app.MapGitHubEndpoints(profileSettings, gitHubRepositories);
+            app.MapSitemapEndpoints(profileSettings);
             app.MapStaticAssets();
             app.MapRazorComponents<App>();
         }

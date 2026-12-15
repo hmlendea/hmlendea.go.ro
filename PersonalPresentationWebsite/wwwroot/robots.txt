@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://hmlendea.go.ro/sitemap.xml

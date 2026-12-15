@@ -76,9 +76,9 @@
         <section class="page-section" id="impact">
             <div class="container">
                 <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">Open Source Impact</h2>
-                @if (!string.IsNullOrWhiteSpace(GitHubSettings.RegistrationDateLabel))
+                @if (RegistrationDateText != string.Empty)
                 {
-                <p class="text-center mb-0 impact-caption">Since @GitHubSettings.RegistrationDateLabel</p>
+                <p class="text-center mb-0 impact-caption">Since @RegistrationDateText</p>
                 }
                 <div class="divider-custom">
                     <div class="divider-custom-line"></div>
@@ -230,9 +230,9 @@
                 </div>
 
                 <div class="row justify-content-center g-4">
-                    @foreach (SkillCategoryDefinition category in SkillsPresentation.Categories)
+                    @foreach (SkillCategoryDefinitionDataObject category in SkillsData?.Categories ?? [])
                     {
-                        List<SkillDefinition> visibleSkills = SkillsPresentation.VisibleSkills(category, SkillsData).ToList();
+                        List<SkillDataObject> visibleSkills = SkillsPresentation.VisibleSkills(category).ToList();
 
                         @if (visibleSkills.Count == 0)
                         {
@@ -243,17 +243,15 @@
                         <div class="skill-category">
                             <h5 class="skill-category-title"><i class="fas fa-@category.Icon me-2"></i>@category.Title</h5>
                             <div class="skill-tags">
-                                @foreach (SkillDefinition skill in visibleSkills)
+                                @foreach (SkillDataObject skill in visibleSkills)
                                 {
                                     @if (skill.PopupName is null)
                                     {
-                                <span class="skill-tag">@SkillsPresentation.SoftSkillText(skill.Key, SkillsData)</span>
+                                <span class="skill-tag">@skill.Value</span>
                                     }
                                     else
                                     {
-                                        SkillLevelDataObject? level = SkillsPresentation.LevelFor(category, skill.Key, SkillsData);
-
-                                <span class="skill-tag">@skill.Name<span class="skill-popup"><span class="skill-popup-name">@skill.PopupName</span><span class="skill-popup-desc">@level?.Description</span><span class="skill-popup-level">@SkillsPresentation.LevelText(level?.Level, level?.LevelText)</span></span></span>
+                                <span class="skill-tag">@skill.Name<span class="skill-popup"><span class="skill-popup-name">@skill.PopupName</span><span class="skill-popup-desc">@skill.Description</span><span class="skill-popup-level">@SkillsPresentation.LevelText(skill.Level, skill.LevelText)</span></span></span>
                                     }
                                 }
                             </div>
@@ -473,6 +471,9 @@
 
 @code {
     private static readonly System.Text.Json.JsonSerializerOptions PortfolioJsonOptions = new() { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+
+    private string RegistrationDateText
+        => ProfilePresentation.RegistrationDateText(GitHubSettings.RegistrationDate);
 
     private IReadOnlyList<PortfolioItemDataObject> PortfolioItems
         => PortfolioRepository.GetAll().OrderBy(item => item.Position).ToList();

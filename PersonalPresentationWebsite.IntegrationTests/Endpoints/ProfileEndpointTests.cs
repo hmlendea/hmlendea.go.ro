@@ -18,7 +18,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
 
         private static string ProfileEndpoint => "/api/github/profile";
 
-        private static string ProfileResource => "users/hmlendea";
+        private static string ProfileResource => TestGitHubIdentity.ProfileResource;
 
         [SetUp]
         public void SetUp()
@@ -39,7 +39,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
         {
             factory.GitHubHandler.EnqueueJsonResponse(
                 ProfileResource,
-                """{"login":"hmlendea","id":10261133,"followers":120}""");
+                """{"login":"DummyUser","id":42,"followers":120}""");
 
             using HttpResponseMessage response = await client.GetAsync(ProfileEndpoint);
             string responseBody = await response.Content.ReadAsStringAsync();
@@ -50,8 +50,8 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
                 Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/json"));
-                Assert.That(document.RootElement.GetProperty("login").GetString(), Is.EqualTo("hmlendea"));
-                Assert.That(document.RootElement.GetProperty("id").GetInt32(), Is.EqualTo(10261133));
+                Assert.That(document.RootElement.GetProperty("login").GetString(), Is.EqualTo("DummyUser"));
+                Assert.That(document.RootElement.GetProperty("id").GetInt32(), Is.EqualTo(42));
                 Assert.That(factory.GitHubHandler.RequestedResources, Does.Contain(ProfileResource));
             });
         }
@@ -88,7 +88,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
         {
             factory.GitHubHandler.EnqueueJsonResponse(
                 ProfileResource,
-                """{"login":"hmlendea"}""");
+                """{"login":"DummyUser"}""");
 
             using HttpResponseMessage firstResponse = await client.GetAsync(ProfileEndpoint);
             using HttpResponseMessage secondResponse = await client.GetAsync(ProfileEndpoint);
@@ -102,19 +102,14 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
             });
         }
 
-        [TestCase(
-            "/api/github/pull-requests",
-            "search/issues?q=author:hmlendea+type:pr&per_page=1")]
-        [TestCase(
-            "/api/github/issues",
-            "search/issues?q=author:hmlendea+type:issue&per_page=1")]
-        [TestCase(
-            "/api/github/commits",
-            "search/commits?q=author:hmlendea&per_page=1")]
-        public async Task GivenASearchEndpoint_WhenGitHubReturnsTotals_ThenTheyAreProxied(
-            string endpoint,
-            string resource)
+        [TestCase("/api/github/pull-requests")]
+        [TestCase("/api/github/issues")]
+        [TestCase("/api/github/commits")]
+        public async Task GivenASearchEndpoint_WhenGitHubReturnsTotals_ThenTheyAreProxiedWithTheConfiguredAuthor(
+            string endpoint)
         {
+            string resource = SearchResourceFor(endpoint);
+
             factory.GitHubHandler.EnqueueJsonResponse(resource, """{"total_count":42}""");
 
             using HttpResponseMessage response = await client.GetAsync(endpoint);
@@ -128,6 +123,23 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
                 Assert.That(document.RootElement.GetProperty("total_count").GetInt32(), Is.EqualTo(42));
                 Assert.That(factory.GitHubHandler.RequestedResources, Does.Contain(resource));
             });
+        }
+
+        private static string SearchResourceFor(string endpoint)
+        {
+            string query = endpoint switch
+            {
+                "/api/github/pull-requests" => "type:pr",
+                "/api/github/issues" => "type:issue",
+                _ => null
+            };
+
+            if (query is null)
+            {
+                return $"search/commits?q=author:{TestGitHubIdentity.Username}&per_page=1";
+            }
+
+            return $"search/issues?q=author:{TestGitHubIdentity.Username}+{query}&per_page=1";
         }
     }
 }
