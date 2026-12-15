@@ -5,7 +5,7 @@
 
 # Personal Presentation Website
 
-My personal presentation website.
+A configuration-driven ASP.NET Core website that presents a professional profile, a filterable portfolio of open-source projects, a skill inventory, a career chronology, and the available funding channels. Every personal detail — identity, contact and social links, portfolio items, skills, timeline events, and funding identifiers — is supplied through configuration and JSON data stores rather than hard-coded, so the same application can present any profile. Open-source figures are retrieved from the GitHub REST API through JSON endpoints that are cached on the server.
 
 ## 📑 Table of Contents
 
@@ -19,6 +19,7 @@ My personal presentation website.
 - [Configuration](#-configuration)
   - [Configuration Files](#configuration-files)
   - [Settings](#settings)
+  - [Key Casing](#key-casing)
   - [Precedence](#precedence)
   - [Reload Behaviour](#reload-behaviour)
   - [Profiles and Scopes](#profiles-and-scopes)
@@ -36,6 +37,7 @@ My personal presentation website.
   - [Coverage](#coverage)
   - [Release](#release)
   - [Dependencies](#dependencies)
+- [GitHub Actions](#-github-actions)
 - [Project Structure](#-project-structure)
   - [Projects and Packages](#projects-and-packages)
   - [Directories](#directories)
@@ -56,6 +58,7 @@ My personal presentation website.
 - **Discoverability:** publishes canonical links, Open Graph and Twitter metadata, `robots.txt`, and `sitemap.xml`.
 - **Responsive presentation:** adapts to desktop and mobile viewports, with animated reveals while scrolling.
 - **Legacy URL support:** redirects `/fund.html` to the funding page.
+- **Configurable content:** the profile identity, contact and social identifiers, typewriter phrases, about and funding paragraphs, funding channels, portfolio items, skills, and timeline events are supplied through configuration and JSON data stores rather than hard-coded in the presentation code.
 
 ## 🎯 Use Cases
 
@@ -66,7 +69,7 @@ My personal presentation website.
 ## 🚀 Usage
 
 Open [https://hmlendea.go.ro](https://hmlendea.go.ro) in a browser. The home page is one scrolling document organised into these sections:
-- **Impact:** figures for the open-source activity since the configured GitHub registration month
+- **Impact:** figures for the open-source activity since the configured GitHub registration date
 - **About:** a short professional introduction
 - **Portfolio:** a filterable gallery of featured projects, each opening a detailed view with star counts and the latest release tag
 - **Skills:** grouped technologies, each with an experience popup
@@ -83,8 +86,8 @@ The user interface is fed by JSON endpoints that proxy the GitHub API:
 | `/api/github/issues` | Number of issues authored. |
 | `/api/github/commits` | Number of commits authored. |
 | `/api/github/repository-totals` | Aggregate star and fork counts across all public repositories. |
-| `/api/github/repos/hmlendea/{repository}` | Details of one of the featured repositories. |
-| `/api/github/repos/hmlendea/{repository}/releases/latest` | Latest release of one of the featured repositories. |
+| `/api/github/repos/{owner}/{repository}` | Details of one of the featured repositories listed in the portfolio data store. |
+| `/api/github/repos/{owner}/{repository}/releases/latest` | Latest release of one of the featured repositories listed in the portfolio data store. |
 
 ## ⚠️ Known Limitations
 
@@ -101,6 +104,8 @@ The user interface is fed by JSON endpoints that proxy the GitHub API:
 Download the archive that matches the target platform from [GitHub Releases](https://github.com/hmlendea/personal-presentation-website/releases), extract it, and launch the `PersonalPresentationWebsite` executable (`.exe` on Windows).
 
 The archives are self-contained builds, so no separate .NET runtime installation is required, and the application reports the URL it listens on once it has started.
+
+The data files under `PersonalPresentationWebsite/Data/` are excluded from version control and removed from the published output, so supply `portfolio.json`, `skills.json`, and `timeline.json` at the configured `dataStore` paths (by default, a `Data` directory beside the executable / content root) before starting the application.
 
 ### Verification
 
@@ -126,6 +131,8 @@ The subsequent settings are recognised:
 | `profile` | `siteUrl` | `string` | `""` | No | Base URL of the site, without a trailing slash; used for the Open Graph and Twitter URL tags and to generate the `sitemap.xml` and `robots.txt` responses. |
 | `profile` | `avatarUrl` | `string` | `""` | No | Avatar image shown in the masthead, used as the favicon, and referenced by the Open Graph and Twitter image tags. |
 | `profile` | `description` | `string` | `""` | No | Short professional description used for the Open Graph and Twitter description tags. |
+| `profile` | `typewriterPhrases` | `string[]` | `[]` | No | Phrases cycled by the typewriter effect in the masthead; no phrase is shown when the list is empty. |
+| `profile` | `aboutParagraphs` | `string[]` | `[]` | No | Paragraphs of the About section, split across the two layout columns; nothing is rendered when the list is empty. |
 | `profile` | `emailAddress` | `string` | `""` | No | Contact e-mail address; the e-mail contact row is skipped when empty. The link address is derived from it. |
 | `profile` | `phoneNumber` | `string` | `""` | No | Phone contact value, for example a Signal handle; the phone contact row is skipped when empty. |
 | `profile` | `phoneUrl` | `string` | `""` | No | Phone contact link address, for example a Signal profile URL. |
@@ -137,8 +144,11 @@ The subsequent settings are recognised:
 | `profile` | `steamProfileId` | `string` | `""` | No | Steam numeric profile identifier used for both the footer social link and the footer and funding-page workshop links; the links are derived from it and skipped when empty. |
 | `profile` | `nexusModsUsername` | `string` | `""` | No | Nexus Mods profile name used for the footer work link and the funding-page navigation link; the links are derived from it and skipped when empty. |
 | `profile` | `gitHubUsername` | `string` | `""` | No | GitHub account name; the footer work link, the impact-stat links, the source link, and the funding-page navigation link are derived from it. |
+| `profile` | `gitHubSourceRepository` | `string` | `""` | No | Name of the repository holding this website's source; the `(Source)` link in the footer is derived as `https://github.com/{gitHubUsername}/{gitHubSourceRepository}` and is empty when unset. |
 | `profile` | `deviantArtUsername` | `string` | `""` | No | DeviantArt account name; the footer work link and the funding-page navigation link are derived from it and skipped when empty. |
 | `gitHub` | `cacheDurationInMinutes` | `integer` | `30` | No | Number of minutes for which GitHub API responses are cached. |
+| `gitHub` | `registrationDate` | `string` | `""` | No | GitHub registration date in `YYYY-MM-DD` format; shown as `Since {Month YYYY}` above the impact figures, and the caption is omitted when the value is empty or not in that format. |
+| `funding` | `introParagraphs` | `string[]` | `[]` | No | Introductory paragraphs of the funding page, split across the two layout columns; nothing is rendered when the list is empty. |
 | `funding` | `patreonUsername` | `string` | `""` | No | Patreon account name; the channel is skipped when empty. |
 | `funding` | `revolutUsername` | `string` | `""` | No | Revolut account name; the channel is skipped when empty. |
 | `funding` | `payPalHostedButtonId` | `string` | `""` | No | PayPal hosted button identifier; the channel is skipped when empty. |
@@ -166,7 +176,7 @@ Configuration is resolved through the standard ASP.NET Core providers. From high
 
 ### Reload Behaviour
 
-`dataStore:portfolioPath`, `dataStore:skillsPath`, `dataStore:timelinePath`, `gitHub:cacheDurationInMinutes`, the `profile` values, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
+`dataStore:portfolioPath`, `dataStore:skillsPath`, `dataStore:timelinePath`, `gitHub:cacheDurationInMinutes`, `gitHub:registrationDate`, the `profile` values (including `typewriterPhrases` and `aboutParagraphs`), and the `funding` values (including `introParagraphs`) are read once while starting, so a change requires restarting the application; the JSON data stores are likewise loaded into singleton repositories at start-up. The cache duration additionally determines the expiry of the output cache.
 
 ### Profiles and Scopes
 
@@ -278,6 +288,7 @@ The workflow derives the .NET version from `PersonalPresentationWebsite/Personal
 
 | Package | Version | Scope | Purpose |
 |---------|---------|-------|---------|
+| `NuciDAL` | 4.3.2 | Runtime | Provides the JSON file repositories that load the portfolio, skills, and timeline data stores. |
 | `NuciWeb.HTTP` | 1.7.3 | Runtime | Provides the HTTP client factory used to query the GitHub REST API. |
 | `Bootstrap` | 5.3.3 | Runtime (front end) | Layout, components, and utility styles. |
 | `Start Bootstrap Freelancer` | 7.0.7 | Runtime (front end) | Base theme of the presentation layout. |
@@ -288,11 +299,14 @@ The workflow derives the .NET version from `PersonalPresentationWebsite/Personal
 | `WOW.js` | 1.1.2 | Runtime (front end) | Reveals animated elements while scrolling. |
 | `bunit` | 2.15.2 | Development | Renders the Razor components in the unit tests. |
 | `coverlet.collector` | 10.1.0 | Development | Coverage collection during test execution. |
+| `Microsoft.CodeAnalysis.CSharp` | 5.0.0 | Development | Roslyn source and semantic analysis for the architecture tests. |
 | `Microsoft.AspNetCore.Mvc.Testing` | 10.0.14 | Development | Hosts the application for the integration tests. |
 | `Microsoft.NET.Test.Sdk` | 18.11.0 | Development | Test runner infrastructure. |
 | `NUnit` | 5.0.0 | Development | Unit testing framework. |
 | `NUnit.Analyzers` | 4.15.0 | Development | NUnit assertion and API analysers. |
 | `NUnit3TestAdapter` | 6.3.1 | Development | VS Test Platform adapter. |
+| `TngTech.ArchUnitNET` | 0.13.5 | Development | Architecture and convention rules for the architecture tests. |
+| `TngTech.ArchUnitNET.NUnit` | 0.13.5 | Development | NUnit integration for the architecture tests. |
 
 ## ⚙️ GitHub Actions
 
@@ -316,6 +330,7 @@ The repository hosts the ASP.NET Core project, its unit and integration test pro
 | `PersonalPresentationWebsite/` | ASP.NET Core web application | Renders and serves the website. |
 | `PersonalPresentationWebsite.UnitTests/` | NUnit test project | Verifies the rendered pages and components with bUnit. |
 | `PersonalPresentationWebsite.IntegrationTests/` | NUnit test project | Verifies the HTTP endpoints and the startup configuration against a stubbed GitHub API. |
+| `PersonalPresentationWebsite.ArchitectureTests/` | NUnit test project | Enforces dependency, source-convention, documentation, and repository-hygiene rules with ArchUnitNET and Roslyn inspections. |
 
 ### Directories
 
@@ -323,6 +338,9 @@ The repository hosts the ASP.NET Core project, its unit and integration test pro
 |-----------|---------|
 | `PersonalPresentationWebsite/` | The ASP.NET Core project that renders and serves the website. |
 | `PersonalPresentationWebsite/Components/` | Razor components, where `App.razor` is the HTML document, `Routes.razor` the router, and `Pages/` the individual pages. |
+| `PersonalPresentationWebsite/Configuration/` | Settings classes bound to the `dataStore`, `profile`, `gitHub`, and `funding` sections, including the derived contact, social, work, and funding links. |
+| `PersonalPresentationWebsite/DataAccess/` | Data objects stored in the JSON data stores: portfolio items, skill categories, and timeline events. |
+| `PersonalPresentationWebsite/Presentation/` | Pure formatting helpers for the profile, portfolio, skills, timeline, and sitemap output. |
 | `PersonalPresentationWebsite/Endpoints/` | Minimal API endpoints that proxy the GitHub REST API and generate `sitemap.xml` and `robots.txt` from the configured site URL. |
 | `PersonalPresentationWebsite/Properties/` | Launch profiles used during local development. |
 | `PersonalPresentationWebsite/wwwroot/` | Static assets: stylesheets, scripts, and images. |
@@ -331,6 +349,7 @@ The repository hosts the ASP.NET Core project, its unit and integration test pro
 | `PersonalPresentationWebsite/wwwroot/js/` | Progressive-enhancement scripts for filtering, popups, typewriter, and animation. |
 | `PersonalPresentationWebsite.UnitTests/` | bUnit tests covering the rendered pages, layout, and error component. |
 | `PersonalPresentationWebsite.IntegrationTests/` | Endpoint and startup tests hosting the application in memory. |
+| `PersonalPresentationWebsite.ArchitectureTests/` | Dependency, convention, documentation, and hygiene fitness tests over the production sources and repository files. |
 | `.vscode/` | Editor tasks and launch configuration for building, publishing, and running the site. |
 
 ## 🚢 Deployment
@@ -348,6 +367,8 @@ When doing so, please:
 - Submit focused pull requests that conform to the existing code style
 - Maintain your branch synchronised with `master`
 - Revise the documentation when functionality changes
+- Properly test all modifications, including edge cases and error conditions
+- Include tests for additional or modified functionality
 - Raise a new [issue](https://github.com/hmlendea/personal-presentation-website/issues) for problems or suggestions
 
 ## 🙏 Acknowledgements
