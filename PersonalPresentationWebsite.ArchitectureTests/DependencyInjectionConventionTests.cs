@@ -48,7 +48,7 @@ namespace PersonalPresentationWebsite.ArchitectureTests
 
                     bool declaresLifetime = name is "AddSingleton" or "AddScoped" or "AddTransient" or
                         "AddRazorComponents" or "AddOutputCache" or "AddAntiforgery" or
-                        "AddHttpClient" or "AddRouting" or "AddControllers" or "AddOptions";
+                        "AddHttpClient" or "AddRouting" or "AddControllers" or "AddOptions" or "AddJsonRepository" or "AddRepository";
 
                     if (!declaresLifetime && !name.StartsWith("AddSingleton", StringComparison.Ordinal) &&
                         !name.StartsWith("AddScoped", StringComparison.Ordinal) &&

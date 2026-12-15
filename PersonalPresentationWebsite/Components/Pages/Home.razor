@@ -1,4 +1,5 @@
 @page "/"
+@inject IFileRepository<PortfolioItemDataObject> PortfolioRepository
 
 <PageTitle>Horațiu Mlendea</PageTitle>
 
@@ -189,166 +190,18 @@
                 </div>
                 <!-- Portfolio Grid Items-->
                 <div id="portfolio-gallery" class="row justify-content-center">
-                    <!-- 1,1 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter games highlights">
-                        <!-- GeForce NOW for Linux -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalGeForceNowElectron">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">GeForce NOW for Linux</div>
+                    @foreach (PortfolioItemDataObject item in PortfolioItems)
+                    {
+                        <div class="@PortfolioPresentation.GridColumnClass(item.Position, PortfolioItems.Count, item.Categories)">
+                            <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#@item.Id">
+                                <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
+                                    <div class="portfolio-item-caption-content text-center text-white">@item.Title</div>
+                                </div>
+                                <img class="img-fluid" loading="lazy" src="@item.ImageUrl" alt="@item.ImageAlt" />
                             </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/gfn-electron/master/.github/cover.png" alt="GeForce NOW for Linux" />
                         </div>
-                    </div>
-                    <!-- 2,1 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter mods highlights">
-                        <!-- More Cultural Names -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalMoreCulturalNames">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">More Cultural Names</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/more-cultural-names/master/.github/cover.png" alt="More Cultural Names" />
-                        </div>
-                    </div>
-                    <!-- 3,1 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter games highlights">
-                        <!-- Narivia-->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalNarivia">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Narivia</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/narivia/master/.github/cover.png" alt="Narivia" />
-                        </div>
-                    </div>
-                    <!-- 3,1 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter tools">
-                        <!-- Personal Log Manager -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalPersonalLogManager">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Personal Log Manager</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/personal-log-manager/master/.github/cover.png" alt="Personal Log Manager" />
-                        </div>
-                    </div>
-                    <!-- 1,2 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter tools highlights">
-                        <!-- IPTV Playlist Aggregator-->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalIptvPlaylistAggregator">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">IPTV Playlist Aggregator</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/iptv-playlist-aggregator/master/.github/cover.png" alt="IPTV Playlist Aggregator" />
-                        </div>
-                    </div>
-                    <!-- 2,2 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter tools highlights">
-                        <!-- Universal Name Generator -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalUniversalNameGenerator">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Universal Name Generator</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/universal-name-generator/master/.github/cover.png" alt="Universal Name Generator" />
-                        </div>
-                    </div>
-                    <!-- 3,2 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter tools highlights">
-                        <!-- Duolingo Desktop -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalDuolingoDesktop">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Duolingo Desktop</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/duolingo-desktop/master/.github/cover.png" alt="Duolingo Desktop" />
-                        </div>
-                    </div>
-                    <!-- 1,3 -->
-                    <div class="col-md-6 col-lg-4 mb-5 mb-lg-0 wow animate__animated animate__bounceIn filter tools">
-                        <!-- Bitwarden Vault Manager -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalBitwardenVaultManager">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Bitwarden Vault Manager</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/bitwarden-vault-manager/master/.github/cover.png" alt="Bitwarden Vault Manager" />
-                        </div>
-                    </div>
-                    <!-- 2,3 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter tools">
-                        <!-- Transliteration API -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalTransliterationAPI">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Transliteration API</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/transliteration-api/master/.github/cover.png" alt="Transliteration API" />
-                        </div>
-                    </div>
-                    <!-- 1,4 -->
-                    <div class="col-md-6 col-lg-4 mb-5 mb-lg-0 wow animate__animated animate__bounceIn filter games">
-                        <!-- Memory Blocks -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalMemoryBlocks">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Memory Blocks</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/memoryblocks/master/.github/cover.png" alt="Memory Blocks" />
-                        </div>
-                    </div>
-                    <!-- 2,4 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter games">
-                        <!-- SokoGrump-->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalSokoGrump">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">SokoGrump</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/sokogrump/master/.github/cover.png" alt="SokoGrump" />
-                        </div>
-                    </div>
-                    <!-- 3,4 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter games">
-                        <!-- Minesweeper-->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalMinesweeper">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Minesweeper</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/minesweeper/master/.github/cover.png" alt="MineSweeper" />
-                        </div>
-                    </div>
-                    <!-- NuciLog -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter libraries">
-                        <!-- NuciLog -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalNuciLog">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">NuciLog</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nucilog/master/.github/cover.png" alt="NuciLog" />
-                        </div>
-                    </div>
-                    <!-- 1,5 -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter libraries">
-                        <!-- NuciWeb.Automation -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalNuciWebAutomation">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">NuciWeb.Automation</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nuciweb.automation/master/.github/cover.png" alt="NuciWeb.Automation" />
-                        </div>
-                    </div>
-                    <!-- NuciAPI -->
-                    <div class="col-md-6 col-lg-4 mb-5 wow animate__animated animate__bounceIn filter libraries">
-                        <!-- NuciAPI -->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalNuciAPI">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">NuciAPI</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nuciapi/master/.github/cover.png" alt="NuciAPI" />
-                        </div>
-                    </div>
-                    <!-- NuciWeb.Automation -->
-                    <div class="col-md-6 col-lg-4 wow animate__animated animate__bounceIn filter games">
-                        <!-- Backgammon by Horațiu-->
-                        <div class="portfolio-item mx-auto" data-bs-toggle="modal" data-bs-target="#portfolioModalBackgammon">
-                            <div class="portfolio-item-caption d-flex align-items-center justify-content-center h-100 w-100">
-                                <div class="portfolio-item-caption-content text-center text-white">Backgammon by Horațiu</div>
-                            </div>
-                            <img class="img-fluid" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/backgammon-by-horatiu/master/.github/cover.png" alt="Backgammon by Horațiu" />
-                        </div>
-                    </div>
+                    }
+
                 </div>
             </div>
         </section>
@@ -818,8 +671,10 @@
             <a class="js-scroll-trigger d-block text-center text-white rounded" href="#page-top"><i class="fa fa-chevron-up"></i></a>
         </div>
 
-        <!-- Portfolio Modal: Backgammon-->
-        <div class="portfolio-modal modal fade" id="portfolioModalBackgammon" tabindex="-1" role="dialog" aria-labelledby="portfolioModalBackgammonLabel" aria-hidden="true">
+        @foreach (PortfolioItemDataObject item in PortfolioItems)
+        {
+        <!-- Portfolio Modal: @item.ModalTitle -->
+        <div class="portfolio-modal modal fade" id="@item.Id" data-github-repositories="@System.Text.Json.JsonSerializer.Serialize(item.GithubRepositories, PortfolioJsonOptions)" tabindex="-1" role="dialog" aria-labelledby="@(item.Id)Label" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -828,7 +683,7 @@
                             <div class="row justify-content-center">
                                 <div class="col-lg-8">
                                     <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalBackgammonLabel">Backgammon by Horațiu</h2>
+                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="@(item.Id)Label">@item.ModalTitle</h2>
                                     <!-- Icon Divider-->
                                     <div class="divider-custom">
                                         <div class="divider-custom-line"></div>
@@ -836,37 +691,82 @@
                                         <div class="divider-custom-line"></div>
                                     </div>
                                     <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/backgammon-by-horatiu/master/.github/cover.png" alt="Backgammon by Horațiu cover" />
+                                    <img class="img-fluid rounded mb-5" loading="lazy" src="@item.ImageUrl" alt="@item.ModalImageAlt" />
                                     <!-- Portfolio Modal - Text-->
-                                    <p>Open-source reimplementation of one of the oldest known board games.</p>
+                                    @for (int paragraphIndex = 0; paragraphIndex < item.Description.Count; paragraphIndex++)
+                                    {
+                                        @if (paragraphIndex > 0)
+                                        {
+                                    <br>
+                                        }
+                                    <p>@item.Description[paragraphIndex]</p>
+                                    }
+                                    @if (item.Features.Count > 0)
+                                    {
                                     <div class="row">
-                                        <div class="col-lg-6 col-md-6 text-center">
+                                        @foreach (PortfolioFeatureDataObject feature in item.Features)
+                                        {
+                                        <div class="@PortfolioPresentation.FeatureColumnClass(item.Features.Count, feature.Icon)">
                                             <div class="feature-box">
-                                                <i class="fas fa-4x fa-chess-rook"></i>
-                                                <h3>Strategy</h3>
-                                                <p class="text-muted">A very strategic game for the people who enjoy playing games where you have to plan two steps ahead</p>
+                                                <i class="@PortfolioPresentation.FeatureIconClass(feature.Icon)"></i>
+                                                <h3>@feature.Title</h3>
+                                                <p class="text-muted">
+                                                    @if (feature.LinkUrl is not null)
+                                                    {
+                                                        @PortfolioPresentation.FeatureTextBeforeLink(feature.Text, feature.LinkText!)<a href="@feature.LinkUrl" target="_blank" rel="noopener">@feature.LinkText</a>@PortfolioPresentation.FeatureTextAfterLink(feature.Text, feature.LinkText!)
+                                                    }
+                                                    else
+                                                    {
+                                                        @feature.Text
+                                                    }
+                                                </p>
                                             </div>
                                         </div>
-                                        <div class="col-lg-6 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-paint-brush"></i>
-                                                <h3>Stylish</h3>
-                                                <p class="text-muted">Lovely and simplistic art style to preserve your concentration and offer a more relaxing experience</p>
-                                            </div>
-                                        </div>
+                                        }
                                     </div>
+                                    }
+                                    @foreach (List<PortfolioLinkDataObject> linkGroup in item.LinkGroups)
+                                    {
                                     <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/backgammon-by-horatiu">
-                                            <i class="fab fa-fw fa-github"></i>
-                                            Source
-                                        </a>
+                                        @foreach (PortfolioLinkDataObject link in linkGroup)
+                                        {
+                                        <a class="btn btn-lg btn-outline-dark" href="@link.Url"><i class="@PortfolioPresentation.LinkIconClass(link.Icon)"></i> @link.Label </a>
+                                        }
                                     </div>
+                                    }
                                     <br>
                                     <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET, Mono, GTK2</strong></li>
-                                        <li>Operating Systems: <strong>Linux</strong></li>
+                                        @if (item.Started is not null)
+                                        {
+                                        <li>Started: <strong>@item.Started</strong></li>
+                                        }
+                                        @if (item.Language is not null)
+                                        {
+                                        <li>Language: <strong>@item.Language</strong></li>
+                                        }
+                                        @if (item.Technologies is not null)
+                                        {
+                                        <li>Technologies: <strong>@item.Technologies</strong></li>
+                                        }
+                                        @if (item.OperatingSystems is not null)
+                                        {
+                                        <li>Operating Systems: <strong>@item.OperatingSystems</strong></li>
+                                        }
+                                        @if (item.Architectures is not null)
+                                        {
+                                        <li>Architectures: <strong>@item.Architectures</strong></li>
+                                        }
+                                        @foreach (PortfolioDetailDataObject detail in item.Details)
+                                        {
+                                        @if (detail.Heading is not null)
+                                        {
+                                        <li><strong>@detail.Heading</strong></li>
+                                        }
+                                        else
+                                        {
+                                        <li>@detail.Text</li>
+                                        }
+                                        }
                                     </ul>
                                     <br>
                                     <button class="btn btn-primary" data-bs-dismiss="modal">
@@ -880,965 +780,11 @@
                 </div>
             </div>
         </div>
+        }
 
-        <!-- Portfolio Modal: Bitwarden Vault Manager -->
-        <div class="portfolio-modal modal fade" id="portfolioModalBitwardenVaultManager" tabindex="-1" role="dialog" aria-labelledby="portfolioModalBitwardenVaultManagerLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalBitwardenVaultManagerLabel">Bitwarden Vault Manager</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/bitwarden-vault-manager/master/.github/cover.png" alt="Bitwarden Vault Manager cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>An CLI interface for managing your Bitwarden vault by analysing the data and finding the weak spots.</p>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/bitwarden-vault-manager"><i class="fab fa-fw fa-github"></i>Source</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/bitwarden-vault-manager/releases/latest"><i class="fas fa-fw fa-download"></i>Download</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2021</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core, CLI</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+@code {
+    private static readonly System.Text.Json.JsonSerializerOptions PortfolioJsonOptions = new() { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
 
-        <!-- Portfolio Modal: Duolingo Desktop -->
-        <div class="portfolio-modal modal fade" id="portfolioModalDuolingoDesktop" tabindex="-1" role="dialog" aria-labelledby="portfolioModalDuolingoDesktopLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalDuolingoDesktopLabel">Duolingo Desktop</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/duolingo-desktop/master/.github/cover.png" alt="Duolingo Desktop cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>A Linux Desktop client for the Duolingo language learning application.</p>
-                                    <div class="row">
-                                        <div class="col-lg-12 col-md-12 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-user-shield"></i>
-                                                <h3>Privacy</h3>
-                                                <p class="text-muted">Blocks common trackers and tracking mechanisms</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/duolingo-desktop">
-                                            <i class="fab fa-fw fa-github"></i>Source
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://flathub.org/apps/details/ro.go.hmlendea.DL-Desktop">
-                                            <i class="fas fa-fw fa-download"></i>Download
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li>Language: <strong>JavaScript</strong></li>
-                                        <li>Technologies: <strong>Electron</strong></li>
-                                        <li>Operating Systems: <strong>Linux</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: GeForce NOW for Linux-->
-        <div class="portfolio-modal modal fade" id="portfolioModalGeForceNowElectron" tabindex="-1" role="dialog" aria-labelledby="portfolioModalGeForceNowElectronLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalGeForceNowElectronLabel">GeForce NOW Electron</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/gfn-electron/master/.github/cover.png" alt="GeForce NOW Electron cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>A Linux Desktop client for Nvidia's GeForce NOW game streaming service.</p>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/gfn-electron">
-                                            <i class="fab fa-fw fa-github"></i>Source
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://flathub.org/apps/details/io.github.hmlendea.gfn-electron">
-                                            <i class="fas fa-fw fa-download"></i>Download
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2020</strong></li>
-                                        <li>Language: <strong>JavaScript</strong></li>
-                                        <li>Technologies: <strong>Electron</strong></li>
-                                        <li>Operating Systems: <strong>Linux</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Personal Log Manager -->
-        <div class="portfolio-modal modal fade" id="portfolioModalPersonalLogManager" tabindex="-1" role="dialog" aria-labelledby="portfolioModalPersonalLogManagerLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalPersonalLogManagerLabel">Personal Log Manager</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/personal-log-manager/master/.github/cover.png" alt="Personal Log Manager cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>ASP.NET Core REST API for storing and querying personal activity logs, paired with a web client for browsing and managing entries.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-file-alt"></i>
-                                                <h3>Templates</h3>
-                                                <p class="text-muted">Strong template engine for various log entry types, localised in multiple languages</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-shield-halved"></i>
-                                                <h3>Secure</h3>
-                                                <p class="text-muted">API Key-based access, hardened HMAC signing, replay protection, scanner protection, and rate limiting</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-layer-group"></i>
-                                                <h3>Versatile</h3>
-                                                <p class="text-muted">Covers a wide range of events — from system monitoring and health metrics to personal journal entries</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/personal-log-manager">
-                                            <i class="fab fa-fw fa-github"></i>API Source
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/personal-log-manager-client">
-                                            <i class="fab fa-fw fa-github"></i>Client Source
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2025</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET, REST, Razor</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                        <li>Architectures: <strong>ARM64, ARM, x86_64, x86</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: IPTV Playlist Aggregator -->
-        <div class="portfolio-modal modal fade" id="portfolioModalIptvPlaylistAggregator" tabindex="-1" role="dialog" aria-labelledby="portfolioModalIptvPlaylistAggregatorLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalIptvPlaylistAggregatorLabel">IPTV Playlist Aggregator</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/iptv-playlist-aggregator/master/.github/cover.png" alt="IPTV Playlist Aggregator cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>A tool for downloading IPTV playlists from multiple web sources and aggregating their channels into a single playlist that can be used on any smart TV.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-wind"></i>
-                                                <h3>Lightweight</h3>
-                                                <p class="text-muted">Consumes minimal system resources</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fab fa-4x fa-raspberry-pi"></i>
-                                                <h3>Raspberry Pi</h3>
-                                                <p class="text-muted">Intended to be ran as a scheduled background service on a Raspberry Pi</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-spinner"></i>
-                                                <h3>In-dev</h3>
-                                                <p class="text-muted">This project is in a continuous state of development and improvement</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/iptv-playlist-aggregator">
-                                            <i class="fab fa-fw fa-github"></i>Source
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/iptv-playlist-aggregator/releases/latest">
-                                            <i class="fas fa-fw fa-download"></i>Download
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2019</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                        <li>Architectures: <strong>ARM64, ARM, x86_64, x86</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Memory Blocks-->
-        <div class="portfolio-modal modal fade" id="portfolioModalMemoryBlocks" tabindex="-1" role="dialog" aria-labelledby="portfolioModalMemoryBlocksLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalMemoryBlocksLabel">Memory Blocks</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/memoryblocks/master/.github/cover.png" alt="Memory Blocks cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>Memory Blocks is a puzzle game similar to the classic Sokoban. It the features the Grumpy Cat trying to push all the crates in a werehouse to their storge locations, without getting stuck.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-puzzle-piece"></i>
-                                                <h3>Puzzle</h3>
-                                                <p class="text-muted">Entertain your mind by remembering and matching flipped tiles</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-paint-brush"></i>
-                                                <h3>Stylish</h3>
-                                                <p class="text-muted">Lovely, simplistic images for your comfort</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-heart"></i>
-                                                <h3>Healthy</h3>
-                                                <p class="text-muted">Improves your memory and dexterity, and offers a relaxing experience</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/memoryblocks"><i class="fab fa-fw fa-github"></i>Source</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/memoryblocks/releases/latest"><i class="fas fa-fw fa-download"></i>Download</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET, Mono, GTK2</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Minesweeper-->
-        <div class="portfolio-modal modal fade" id="portfolioModalMinesweeper" tabindex="-1" role="dialog" aria-labelledby="portfolioModalMinesweeperLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalMinesweeperLabel">Minesweeper</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/minesweeper/master/.github/cover.png" alt="Minesweeper cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>
-                                        Minesweeper is a very similar game to the original game with the same name. It was created to fill the gap after the original's
-                                        removal from modern Windows releases.
-                                        <br><br> The objective is to carefully clear all the mines on a rectangular board, without
-                                        detonating them.
-                                    </p>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/minesweeper">
-                                            <i class="fab fa-fw fa-github"></i>
-                                            Source
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET, GTK2</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: More Cultural Names-->
-        <div class="portfolio-modal modal fade" id="portfolioModalMoreCulturalNames" tabindex="-1" role="dialog" aria-labelledby="portfolioModalMoreCulturalNamesLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalMoreCulturalNamesLabel">More Cultural Names</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/more-cultural-names/master/.github/cover.png" alt="More Cultural Names cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>This is an ambitious mod for various strategy games, that dynamically changes the place names based on the culture of their ruler.</p>
-                                    <br>
-                                    <p>It is based on a carefully selected list of alternate place names in various languages, across various time periods.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-monument"></i>
-                                                <h3>Authentic</h3>
-                                                <p class="text-muted">The names are authentic and uses the best matches for each game's time period</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-expand"></i>
-                                                <h3>Extensive</h3>
-                                                <p class="text-muted">Contains 215.000+ alternate place names</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-user"></i>
-                                                <h3>Community</h3>
-                                                <p class="text-muted">Community feedback and contributions are instrumental to this mod and its success</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/more-cultural-names">
-                                            <i class="fab fa-fw fa-github"> </i>Source
-                                        </a>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://hmlendea.github.io/more-cultural-names/workshop">
-                                            <i class="fab fa-fw fa-steam"></i> Download from Steam
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://hmlendea.github.io/more-cultural-names/nexus">
-                                            <i class="fas fa-compress-arrows-alt"></i> Download from Nexus Mods
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li><strong>Supported games:</strong></li>
-                                        <li>Crusader Kings 2</li>
-                                        <li>Crusader Kings 3</li>
-                                        <li>Hearts of Iron IV</li>
-                                        <li>Imperator: Rome</li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Narivia-->
-        <div class="portfolio-modal modal fade" id="portfolioModalNarivia" tabindex="-1" role="dialog" aria-labelledby="portfolioModalNariviaLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalNariviaLabel">Narivia</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/narivia/master/.github/cover.png" alt="Narivia cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>Narivia is a free-to-play turn-based strategy game focused on economy and warfare. It is set in a big part of a fictional world called Narivia, containing it's two main continents.</p>
-                                    <br>
-                                    <p>The player must lead their people to the ultimate victory, by raising the country’s economy and expanding its territories using military force. The enemies will share the same dream and will not give up their territories easily, challenging tactical scenarios that the player must overcome.</p>
-                                    <br>
-                                    <p>The player has at its disposal an array of units and buildings that can be created, each being specific to the faction’s culture.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-chess-rook"></i>
-                                                <h3>Strategy</h3>
-                                                <p class="text-muted">Offers a classic 4x turn-based strategy game experience</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-expand"></i>
-                                                <h3>Expandable</h3>
-                                                <p class="text-muted">Supports customized worlds that can offer a whole new experience, and offers tools to aid in their creation</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-spinner"></i>
-                                                <h3>In-dev</h3>
-                                                <p class="text-muted">This project is in a continuous state of development and improvement</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/narivia">
-                                            <i class="fab fa-fw fa-github"></i>Source
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2010</strong></li>
-                                        <li>Language: <strong>C#, XML</strong></li>
-                                        <li>Technologies: <strong>.NET Core, XNA/MonoGame</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: SokoGrump-->
-        <div class="portfolio-modal modal fade" id="portfolioModalSokoGrump" tabindex="-1" role="dialog" aria-labelledby="portfolioModalSokoGrumpLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalSokoGrumpLabel">SokoGrump</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/sokogrump/master/.github/cover.png" alt="SokoGrump cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>SokoGrump is a puzzle game similar to the classic Sokoban. It the features the Grumpy Cat trying to push all the crates in a werehouse to their storge locations, without getting stuck.</p>
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-puzzle-piece"></i>
-                                                <h3>Puzzle</h3>
-                                                <p class="text-muted">Entertain your brain by solving over 25 mazes of increasing difficulty                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-pencil-alt"></i>
-                                                <h3>Level Editor</h3>
-                                                <p class="text-muted">Create your own mazes and share them with others!</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/sokogrump">
-                                            <i class="fab fa-fw fa-github"></i>Source
-                                        </a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://flathub.org/apps/details/ro.go.hmlendea.SokoGrump">
-                                            <i class="fas fa-fw fa-download"></i>Download
-                                        </a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2014</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core, XNA/MonoGame</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Transliteration API -->
-        <div class="portfolio-modal modal fade" id="portfolioModalTransliterationAPI" tabindex="-1" role="dialog" aria-labelledby="portfolioModalTransliterationAPILabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalTransliterationAPILabel">Transliteration API</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/transliteration-api/master/.github/cover.png" alt="Transliteration API cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>An API for coverting text from foreign alphabets to the latin one.</p>
-                                    <div class="row">
-                                        <div class="col-lg-12 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-language"></i>
-                                                <h3>Extensive</h3>
-                                                <p class="text-muted">Supports over 35 different languages.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/transliteration-api"><i class="fab fa-fw fa-github"></i>Source</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/transliteration-api/releases/latest"><i class="fas fa-fw fa-download"></i>Download</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2021</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>ASP .NET Core, REST API</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: Universal Name Generator -->
-        <div class="portfolio-modal modal fade" id="portfolioModalUniversalNameGenerator" tabindex="-1" role="dialog" aria-labelledby="portfolioModalUniversalNameGeneratorLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalUniversalNameGeneratorLabel">Universal Name Generator</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/universal-name-generator/master/.github/cover.png" alt="Universal Name Generator cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>Tool that can generate accurate new words and names in any given language, be it real or fictional.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-cogs"></i>
-                                                <h3>Markov</h3>
-                                                <p class="text-muted">Support for Markov chains using Katz's back-off model</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-random"></i>
-                                                <h3>Mixer</h3>
-                                                <p class="text-muted">Support for random generation, by mixing different parts together</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-database"></i>
-                                                <h3>Extensive</h3>
-                                                <p class="text-muted">Contains tens of thousands of names for different categories, themes and languages</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/universal-name-generator"><i class="fab fa-fw fa-github"></i>Source</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/universal-name-generator/releases/latest"><i class="fas fa-fw fa-download"></i>Download</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2016</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core, CLI</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: NuciLog -->
-        <div class="portfolio-modal modal fade" id="portfolioModalNuciLog" tabindex="-1" role="dialog" aria-labelledby="portfolioModalNuciLogLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalNuciLogLabel">NuciLog</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nucilog/master/.github/cover.png" alt="NuciLog cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>NuciLog is a .NET logging library providing a clean and extensible abstraction over common logging frameworks. The core abstractions live in NuciLog.Core, with NuciLog offering ready-made implementations and integrations.</p>
-                                    <div class="row">
-                                        <div class="col-lg-6 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-layer-group"></i>
-                                                <h3>Abstraction</h3>
-                                                <p class="text-muted">Clean interface layer that decouples application code from specific logging backends</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-plug"></i>
-                                                <h3>Extensible</h3>
-                                                <p class="text-muted">Easily swap or extend logging implementations without changing application logic</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nucilog"><i class="fab fa-fw fa-github"></i>NuciLog</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nucilog.core"><i class="fab fa-fw fa-github"></i>NuciLog.Core</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2017</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core, NuGet</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: NuciAPI -->
-        <div class="portfolio-modal modal fade" id="portfolioModalNuciAPI" tabindex="-1" role="dialog" aria-labelledby="portfolioModalNuciAPILabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalNuciAPILabel">NuciAPI</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nuciapi/master/.github/cover.png" alt="NuciAPI cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>NuciAPI is a modular .NET library suite for building clean and consistent REST APIs. It provides core abstractions alongside a set of dedicated middleware packages for exception handling, request logging, and security concerns.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-cubes"></i>
-                                                <h3>Modular</h3>
-                                                <p class="text-muted">Pick only what you need — core, client, controllers, and middleware packages are all independent</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-shield-alt"></i>
-                                                <h3>Middleware</h3>
-                                                <p class="text-muted">Ready-made middleware for exception handling, logging, and security</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-plug"></i>
-                                                <h3>Extensible</h3>
-                                                <p class="text-muted">Clean abstractions that integrate seamlessly into any ASP.NET Core application</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi"><i class="fab fa-fw fa-github"></i>NuciAPI</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.client"><i class="fab fa-fw fa-github"></i>Client</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.controllers"><i class="fab fa-fw fa-github"></i>Controllers</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.middleware"><i class="fab fa-fw fa-github"></i>Middleware</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.middleware.exceptionhandling"><i class="fab fa-fw fa-github"></i>Exception Handling</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.middleware.logging"><i class="fab fa-fw fa-github"></i>Logging</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciapi.middleware.security"><i class="fab fa-fw fa-github"></i>Security</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2025</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>ASP.NET Core, NuGet</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Portfolio Modal: NuciWeb.Automation -->
-        <div class="portfolio-modal modal fade" id="portfolioModalNuciWebAutomation" tabindex="-1" role="dialog" aria-labelledby="portfolioModalNuciWebAutomationLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="modal-body text-center">
-                        <div class="container">
-                            <div class="row justify-content-center">
-                                <div class="col-lg-8">
-                                    <!-- Portfolio Modal - Title-->
-                                    <h2 class="portfolio-modal-title text-secondary text-uppercase mb-0" id="portfolioModalNuciWebAutomationLabel">NuciWeb.Automation</h2>
-                                    <!-- Icon Divider-->
-                                    <div class="divider-custom">
-                                        <div class="divider-custom-line"></div>
-                                        <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
-                                        <div class="divider-custom-line"></div>
-                                    </div>
-                                    <!-- Portfolio Modal - Image-->
-                                    <img class="img-fluid rounded mb-5" loading="lazy" src="https://raw.githubusercontent.com/hmlendea/nuciweb.automation/master/.github/cover.png" alt="NuciWeb.Automation cover" />
-                                    <!-- Portfolio Modal - Text-->
-                                    <p>NuciWeb.Automation is a .NET browser automation abstraction library that provides a unified interface over different automation backends. Dedicated implementations are available for both Selenium and Playwright, allowing seamless switching between drivers.</p>
-                                    <div class="row">
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-layer-group"></i>
-                                                <h3>Abstraction</h3>
-                                                <p class="text-muted">Unified interface that decouples automation logic from any specific browser driver</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-exchange-alt"></i>
-                                                <h3>Swappable</h3>
-                                                <p class="text-muted">Switch between Selenium and Playwright implementations without changing your automation code</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-lg-4 col-md-6 text-center">
-                                            <div class="feature-box">
-                                                <i class="fas fa-4x fa-robot"></i>
-                                                <h3>Automation</h3>
-                                                <p class="text-muted">Powers browser-based automation flows including the <a href="https://github.com/hmlendea/nuciweb.steam" target="_blank" rel="noopener">NuciWeb.Steam</a> library</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-center mt-4">
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciweb.automation"><i class="fab fa-fw fa-github"></i>NuciWeb.Automation</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciweb.automation.selenium"><i class="fab fa-fw fa-github"></i>NuciWeb.Automation.Selenium</a>
-                                        <a class="btn btn-lg btn-outline-dark" href="https://github.com/hmlendea/nuciweb.automation.playwright"><i class="fab fa-fw fa-github"></i>NuciWeb.Automation.Playwright</a>
-                                    </div>
-                                    <br>
-                                    <ul class="list-inline item-details">
-                                        <li>Started: <strong>2019</strong></li>
-                                        <li>Language: <strong>C#</strong></li>
-                                        <li>Technologies: <strong>.NET Core, Selenium, Playwright, NuGet</strong></li>
-                                        <li>Operating Systems: <strong>Linux, Mac, Windows</strong></li>
-                                    </ul>
-                                    <br>
-                                    <button class="btn btn-primary" data-bs-dismiss="modal">
-                                        <i class="fas fa-times fa-fw"></i>
-                                        Close Window
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    private IReadOnlyList<PortfolioItemDataObject> PortfolioItems
+        => PortfolioRepository.GetAll().OrderBy(item => item.Position).ToList();
+}

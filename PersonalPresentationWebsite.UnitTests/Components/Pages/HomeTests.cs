@@ -1,4 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+using Microsoft.Extensions.DependencyInjection;
 
 using AngleSharp.Dom;
 
@@ -6,7 +11,10 @@ using Bunit;
 
 using NUnit.Framework;
 
+using NuciDAL.Repositories;
+
 using PersonalPresentationWebsite.Components.Pages;
+using PersonalPresentationWebsite.DataAccess;
 
 namespace PersonalPresentationWebsite.UnitTests.Components.Pages
 {
@@ -27,7 +35,12 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         private BunitContext testContext = null!;
 
         [SetUp]
-        public void SetUp() => testContext = new BunitContext();
+        public void SetUp()
+        {
+            testContext = new BunitContext();
+            testContext.Services.AddSingleton<IFileRepository<PortfolioItemDataObject>>(
+                new JsonRepository<PortfolioItemDataObject>(PortfolioStorePath()));
+        }
 
         [TearDown]
         public void TearDown() => testContext.Dispose();
@@ -96,5 +109,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Is.Not.Empty);
             }
         }
+
+        private static string PortfolioStorePath()
+            => Path.Combine(AppContext.BaseDirectory, "Data", "portfolio.json");
     }
 }

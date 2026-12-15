@@ -8,6 +8,10 @@ namespace PersonalPresentationWebsite.ArchitectureTests.Infrastructure
 
         internal const string Configuration = "PersonalPresentationWebsite.Configuration";
 
+        internal const string DataAccess = "PersonalPresentationWebsite.DataAccess";
+
         internal const string Endpoints = "PersonalPresentationWebsite.Endpoints";
+
+        internal const string Presentation = "PersonalPresentationWebsite.Presentation";
     }
 }

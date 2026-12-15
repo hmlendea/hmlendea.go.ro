@@ -16,7 +16,7 @@ namespace PersonalPresentationWebsite.ArchitectureTests
         [Test]
         public void GivenTheProductionProject_WhenInspecting_ThenItDeclaresNoUnapprovedPackageReference()
         {
-            string[] approved = ["NuciWeb.HTTP"];
+            string[] approved = ["NuciDAL", "NuciWeb.HTTP"];
             List<string> violations = [];
 
             foreach (ProjectSources project in SourceRepository.ProductionProjects)
