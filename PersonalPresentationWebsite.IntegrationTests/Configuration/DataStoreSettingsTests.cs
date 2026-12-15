@@ -20,7 +20,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
     {
         private static readonly string contentRootPath = Path.Combine(
             Path.GetTempPath(),
-            "hmlendea-data-store-tests");
+            "personal-presentation-data-store-tests");
 
         [Test]
         public void GivenConfigurationValues_WhenAddingSingletonConfigurations_ThenTheDataStoreSettingsAreRegistered()
@@ -61,7 +61,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
         [Test]
         public void GivenARelativePortfolioPath_WhenResolvingTheRepository_ThenTheStoreIsRootedAtTheContentRoot()
         {
-            string storeDirectory = Path.Combine(Path.GetTempPath(), "hmlendea-data-store-tests", "Data");
+            string storeDirectory = Path.Combine(Path.GetTempPath(), "personal-presentation-data-store-tests", "Data");
             Directory.CreateDirectory(storeDirectory);
             File.WriteAllText(Path.Combine(storeDirectory, "custom-portfolio.json"), "[]");
 
@@ -79,7 +79,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
         {
             string portfolioPath = Path.Combine(
                 Path.GetTempPath(),
-                "hmlendea-data-store-tests",
+                "personal-presentation-data-store-tests",
                 "custom-portfolio.json");
             Directory.CreateDirectory(Path.GetDirectoryName(portfolioPath)!);
             File.WriteAllText(portfolioPath, "[]");

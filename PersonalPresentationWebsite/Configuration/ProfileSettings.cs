@@ -17,6 +17,10 @@ namespace PersonalPresentationWebsite.Configuration
 
         public string Description { get; set; } = string.Empty;
 
+        public List<string> TypewriterPhrases { get; set; } = [];
+
+        public List<string> AboutParagraphs { get; set; } = [];
+
         public string EmailAddress { get; set; } = string.Empty;
 
         public string PhoneNumber { get; set; } = string.Empty;
@@ -39,6 +43,8 @@ namespace PersonalPresentationWebsite.Configuration
 
         public string GitHubUsername { get; set; } = string.Empty;
 
+        public string GitHubSourceRepository { get; set; } = string.Empty;
+
         public string DeviantArtUsername { get; set; } = string.Empty;
 
         public IEnumerable<ContactChannelSettings> Contacts
@@ -52,6 +58,16 @@ namespace PersonalPresentationWebsite.Configuration
 
         public string MastodonUrl()
             => HandleUrl(MastodonHandle);
+
+        public string GitHubSourceUrl()
+        {
+            if (string.IsNullOrWhiteSpace(GitHubSourceRepository))
+            {
+                return string.Empty;
+            }
+
+            return $"https://github.com/{GitHubUsername}/{GitHubSourceRepository}";
+        }
 
         private IEnumerable<ContactChannelSettings> BuildContacts()
             => [

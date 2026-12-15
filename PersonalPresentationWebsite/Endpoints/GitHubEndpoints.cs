@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -9,6 +11,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
+using PersonalPresentationWebsite.Configuration;
+
 namespace PersonalPresentationWebsite.Endpoints
 {
     public static class GitHubEndpoints
@@ -17,36 +21,34 @@ namespace PersonalPresentationWebsite.Endpoints
 
         private static int RepositoryPageSize => 100;
 
-        private static IEnumerable<string> Repositories =>
-        [
-            "narivia", "more-cultural-names", "gfn-electron", "personal-log-manager",
-            "personal-log-manager-client", "iptv-playlist-aggregator", "universal-name-generator",
-            "duolingo-desktop", "bitwarden-vault-manager", "transliteration-api", "memoryblocks",
-            "sokogrump", "minesweeper", "nucilog", "nucilog.core", "backgammon-by-horatiu",
-            "nuciapi", "nuciapi.client", "nuciapi.controllers", "nuciapi.middleware",
-            "nuciapi.middleware.exceptionhandling", "nuciapi.middleware.logging",
-            "nuciapi.middleware.security", "nuciweb.automation", "nuciweb.automation.selenium",
-            "nuciweb.automation.playwright"
-        ];
-
-        public static void MapGitHubEndpoints(this WebApplication application)
+        public static void MapGitHubEndpoints(
+            this WebApplication application,
+            ProfileSettings profileSettings,
+            IEnumerable<string> repositories)
         {
-            MapResource(application, "profile", "users/hmlendea");
+            string gitHubUsername = profileSettings.GitHubUsername;
+
+            MapResource(application, "profile", $"users/{gitHubUsername}");
             MapResource(
                 application,
                 "pull-requests",
-                "search/issues?q=author:hmlendea+type:pr&per_page=1");
+                $"search/issues?q=author:{gitHubUsername}+type:pr&per_page=1");
             MapResource(
                 application,
                 "issues",
-                "search/issues?q=author:hmlendea+type:issue&per_page=1");
-            MapResource(application, "commits", "search/commits?q=author:hmlendea&per_page=1");
-            application.MapGet("/api/github/repository-totals", GetRepositoryTotalsAsync)
+                $"search/issues?q=author:{gitHubUsername}+type:issue&per_page=1");
+            MapResource(
+                application,
+                "commits",
+                $"search/commits?q=author:{gitHubUsername}&per_page=1");
+            application.MapGet(
+                    "/api/github/repository-totals",
+                    (HttpClient client) => GetRepositoryTotalsAsync(client, gitHubUsername))
                 .CacheOutput(CachePolicyName);
 
-            foreach (string repository in Repositories)
+            foreach (string repository in repositories.Distinct(StringComparer.Ordinal))
             {
-                string resource = $"repos/hmlendea/{repository}";
+                string resource = repository;
                 string latestReleaseResource = $"{resource}/releases/latest";
 
                 MapResource(application, resource, resource);
@@ -86,7 +88,9 @@ namespace PersonalPresentationWebsite.Endpoints
             return Results.Json(document.RootElement.Clone());
         }
 
-        private static async Task<IResult> GetRepositoryTotalsAsync(HttpClient client)
+        private static async Task<IResult> GetRepositoryTotalsAsync(
+            HttpClient client,
+            string gitHubUsername)
         {
             long stars = 0;
             long forks = 0;
@@ -96,7 +100,7 @@ namespace PersonalPresentationWebsite.Endpoints
             do
             {
                 string pageNumber = page.ToString(CultureInfo.InvariantCulture);
-                string resource = $"users/hmlendea/repos?per_page={RepositoryPageSize}&page={pageNumber}";
+                string resource = $"users/{gitHubUsername}/repos?per_page={RepositoryPageSize}&page={pageNumber}";
                 using HttpResponseMessage response = await client.GetAsync(resource);
 
                 if (response.StatusCode is HttpStatusCode.NotFound)

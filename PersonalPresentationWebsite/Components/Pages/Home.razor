@@ -3,6 +3,7 @@
 @inject IFileRepository<SkillCategoryDataObject> SkillsRepository
 @inject IFileRepository<TimelineEventDataObject> TimelineRepository
 @inject ProfileSettings ProfileSettings
+@inject GitHubSettings GitHubSettings
 
 <PageTitle>@ProfileSettings.Name</PageTitle>
 
@@ -22,7 +23,7 @@
     <meta name="twitter:title" content="@ProfileSettings.Name">
     <meta name="twitter:description" content="@ProfileSettings.Description">
     <meta name="twitter:image" content="@ProfileSettings.AvatarUrl">
-    <link rel="canonical" href="https://hmlendea.go.ro/">
+    <link rel="canonical" href="@ProfileSettings.SiteUrl/">
     <link rel="sitemap" type="application/xml" href="/sitemap.xml">
     <link rel="me" href="@ProfileSettings.MastodonUrl()">
 </HeadContent>
@@ -64,7 +65,7 @@
                 </div>
                 <!-- Masthead Subheading-->
                 <span class="skills">
-                    <p class="text-center typewrite" data-period="1500" data-type='[ ".NET Developer", "Tinkerer", "IoT enthusiast", "♥ Linux", "Gamer", "Open-source contributor", "Online privacy advocate", "Writer of bugs xD" ]'>
+                    <p class="text-center typewrite" data-period="1500" data-type="@System.Text.Json.JsonSerializer.Serialize(ProfileSettings.TypewriterPhrases)">
                         <span class="wrap"></span>
                     </p>
                 </span>
@@ -75,7 +76,10 @@
         <section class="page-section" id="impact">
             <div class="container">
                 <h2 class="page-section-heading text-center text-uppercase text-secondary mb-0">Open Source Impact</h2>
-                <p class="text-center mb-0 impact-caption">Since December 2014</p>
+                @if (RegistrationDateText != string.Empty)
+                {
+                <p class="text-center mb-0 impact-caption">Since @RegistrationDateText</p>
+                }
                 <div class="divider-custom">
                     <div class="divider-custom-line"></div>
                     <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
@@ -161,12 +165,16 @@
                 <!-- About Section Content-->
                 <div class="row">
                     <div class="col-lg-4 ms-auto wow animate__animated animate__slideInLeft">
-                        <p>I am a software engineer with a keen interest in Linux and open-source software.</p>
-                        <p>I'm a proactive and dedicated team player with a strong desire to take on new challenges and learn from them.</p>
+                        @foreach (string paragraph in ProfileSettings.AboutParagraphs.Take((ProfileSettings.AboutParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                     <div class="col-lg-4 me-auto wow animate__animated animate__slideInRight">
-                        <p>I also actively contribute to open-source projects and am constantly seeking ways to enhance my skills and knowledge.</p>
-                        <p>In my spare time, I enjoy indulging in my favorite pastimes, such as going to the cinema and theatre, watching TV shows, playing video games, and listening to audiobooks.</p>
+                        @foreach (string paragraph in ProfileSettings.AboutParagraphs.Skip((ProfileSettings.AboutParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                 </div>
             </div>
@@ -222,9 +230,9 @@
                 </div>
 
                 <div class="row justify-content-center g-4">
-                    @foreach (SkillCategoryDefinition category in SkillsPresentation.Categories)
+                    @foreach (SkillCategoryDefinitionDataObject category in SkillsData?.Categories ?? [])
                     {
-                        List<SkillDefinition> visibleSkills = SkillsPresentation.VisibleSkills(category, SkillsData).ToList();
+                        List<SkillDataObject> visibleSkills = SkillsPresentation.VisibleSkills(category).ToList();
 
                         @if (visibleSkills.Count == 0)
                         {
@@ -235,17 +243,15 @@
                         <div class="skill-category">
                             <h5 class="skill-category-title"><i class="fas fa-@category.Icon me-2"></i>@category.Title</h5>
                             <div class="skill-tags">
-                                @foreach (SkillDefinition skill in visibleSkills)
+                                @foreach (SkillDataObject skill in visibleSkills)
                                 {
                                     @if (skill.PopupName is null)
                                     {
-                                <span class="skill-tag">@SkillsPresentation.SoftSkillText(skill.Key, SkillsData)</span>
+                                <span class="skill-tag">@skill.Value</span>
                                     }
                                     else
                                     {
-                                        SkillLevelDataObject? level = SkillsPresentation.LevelFor(category, skill.Key, SkillsData);
-
-                                <span class="skill-tag">@skill.Name<span class="skill-popup"><span class="skill-popup-name">@skill.PopupName</span><span class="skill-popup-desc">@level?.Description</span><span class="skill-popup-level">@SkillsPresentation.LevelText(level?.Level, level?.LevelText)</span></span></span>
+                                <span class="skill-tag">@skill.Name<span class="skill-popup"><span class="skill-popup-name">@skill.PopupName</span><span class="skill-popup-desc">@skill.Description</span><span class="skill-popup-level">@SkillsPresentation.LevelText(skill.Level, skill.LevelText)</span></span></span>
                                     }
                                 }
                             </div>
@@ -343,7 +349,7 @@
         <div class="copyright py-4 text-center text-white">
             <div class="container">
                 <small>Copyright &copy; @ProfileSettings.Name <span id="copyright-year"></span></small>
-                <small><a href="https://github.com/@ProfileSettings.GitHubUsername/hmlendea.go.ro">(Source)</a></small>
+                <small><a href="@ProfileSettings.GitHubSourceUrl()">(Source)</a></small>
             </div>
         </div>
 
@@ -465,6 +471,9 @@
 
 @code {
     private static readonly System.Text.Json.JsonSerializerOptions PortfolioJsonOptions = new() { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+
+    private string RegistrationDateText
+        => ProfilePresentation.RegistrationDateText(GitHubSettings.RegistrationDate);
 
     private IReadOnlyList<PortfolioItemDataObject> PortfolioItems
         => PortfolioRepository.GetAll().OrderBy(item => item.Position).ToList();

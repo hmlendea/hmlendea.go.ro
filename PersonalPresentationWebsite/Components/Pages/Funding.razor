@@ -2,44 +2,32 @@
 @inject FundingSettings FundingSettings
 @inject ProfileSettings ProfileSettings
 
-<PageTitle>Mlendea Horațiu</PageTitle>
+<PageTitle>@ProfileSettings.Name</PageTitle>
 
 <HeadContent>
-    <meta name="description" content="Mlendea Horatiu funding page">
-    <meta name="author" content="Mlendea Horatiu">
-    <link rel="canonical" href="https://hmlendea.go.ro/funding/">
+    <meta name="description" content="@ProfileSettings.Name funding page">
+    <meta name="author" content="@ProfileSettings.Name">
+    <link rel="canonical" href="@ProfileSettings.SiteUrl/funding/">
 </HeadContent>
 
         <!-- Navigation-->
         <nav class="navbar navbar-expand-lg bg-secondary text-uppercase" id="mainNav">
             <div class="container">
-                <a class="navbar-brand" href="/" data-enhance-nav="false">Mlendea Horațiu</a>
+                <a class="navbar-brand" href="/" data-enhance-nav="false">@ProfileSettings.Name</a>
                 <button class="navbar-toggler text-uppercase fw-bold bg-primary text-white rounded" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
                     My work
                     <i class="fas fa-bars"></i>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarResponsive">
                     <ul class="navbar-nav ms-auto">
+                        @foreach (SocialLinkSettings workLink in ProfileSettings.WorkLinks)
+                        {
                         <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://github.com/@ProfileSettings.GitHubUsername">
-                                <i class="fab fa-fw fa-github"></i> GitHub
+                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="@workLink.Url">
+                                <i class="@workLink.Icon"></i> @workLink.Name
                             </a>
                         </li>
-                        <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://@(ProfileSettings.DeviantArtUsername).deviantart.com">
-                                <i class="fab fa-fw fa-deviantart"></i> DeviantArt
-                            </a>
-                        </li>
-                        <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://steamcommunity.com/profiles/@ProfileSettings.SteamProfileId/myworkshopfiles">
-                                <i class="fab fa-fw fa-steam"></i> Steam Workshop
-                            </a>
-                        </li>
-                        <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://next.nexusmods.com/profile/@ProfileSettings.NexusModsUsername/mods?sortBy=downloads">
-                                <i class="fas fa-compress-arrows-alt"></i> Nexus Mods
-                            </a>
-                        </li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -51,12 +39,16 @@
                 <!-- About Section Content-->
                 <div class="row">
                     <div class="col-lg-6 ms-auto wow animate__animated animate__slideInLeft">
-                        <p>As a passionate and experienced software engineer, I have dedicated a significant portion of my time to creating and contributing to a variety of open-source projects.</p>
-                        <p>I also have a strong interest in game modification and have spent countless hours tinkering with and enhancing various games to create unique and immersive experiences for players.</p>
+                        @foreach (string paragraph in FundingSettings.IntroParagraphs.Take((FundingSettings.IntroParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                     <div class="col-lg-6 me-auto wow animate__animated animate__slideInRight">
-                        <p>Whether I am working on a complex software project or modding a favorite game, I always bring my enthusiasm, creativity, and attention to detail to every task I undertake.</p>
-                        <p>If you appreciate the time, effort, and dedication that goes into my work and want to support its ongoing development, I would be grateful for any contribution you might be able to make.</p>
+                        @foreach (string paragraph in FundingSettings.IntroParagraphs.Skip((FundingSettings.IntroParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                 </div>
             </div>

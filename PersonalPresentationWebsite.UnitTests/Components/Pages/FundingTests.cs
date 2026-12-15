@@ -45,6 +45,18 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             $"https://ko-fi.com/{kofiUsername}"
         ];
 
+        private static readonly string[] expectedIntroParagraphs =
+        [
+            "First funding paragraph.", "Second funding paragraph.",
+            "Third funding paragraph.", "Fourth funding paragraph."
+        ];
+
+        private static readonly string[] expectedIntroColumnTexts =
+        [
+            "First funding paragraph.Second funding paragraph.",
+            "Third funding paragraph.Fourth funding paragraph."
+        ];
+
         private static readonly IReadOnlyList<string> expectedChannelImages =
         [
             "../assets/img/funding/patreon.png",
@@ -240,9 +252,31 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             });
         }
 
+        [Test]
+        public void GivenFundingParagraphs_WhenRenderingTheFundingPage_ThenTheParagraphsAreDisplayedInOrderAcrossTheColumns()
+        {
+            IRenderedComponent<Funding> component = RenderFunding(ConfiguredFundingSettings());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.FindAll("#portfolio p").Select(paragraph => paragraph.TextContent.Trim()),
+                    Is.EqualTo(expectedIntroParagraphs));
+                Assert.That(
+                    component.FindAll("#portfolio > .container:first-of-type .row > div")
+                        .Select(column => column.TextContent.Trim()),
+                    Is.EqualTo(expectedIntroColumnTexts));
+            }
+        }
+
         private static FundingSettings ConfiguredFundingSettings()
             => new()
             {
+                IntroParagraphs =
+                [
+                    "First funding paragraph.", "Second funding paragraph.",
+                    "Third funding paragraph.", "Fourth funding paragraph."
+                ],
                 PatreonUsername = patreonUsername,
                 RevolutUsername = revolutUsername,
                 PayPalHostedButtonId = payPalHostedButtonId,
@@ -268,6 +302,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         private static ProfileSettings SampleProfile()
             => new()
             {
+                Name = "Tux the Penguin",
+                SiteUrl = "https://example.com",
                 GitHubUsername = "tux",
                 DeviantArtUsername = "tuxart",
                 SteamProfileId = "76561190000000000",

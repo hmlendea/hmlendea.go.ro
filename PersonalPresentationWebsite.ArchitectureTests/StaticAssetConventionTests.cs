@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using NUnit.Framework;
 
 using PersonalPresentationWebsite.ArchitectureTests.Infrastructure;
+using PersonalPresentationWebsite.Presentation;
 
 namespace PersonalPresentationWebsite.ArchitectureTests
 {
@@ -19,14 +20,12 @@ namespace PersonalPresentationWebsite.ArchitectureTests
             "PersonalPresentationWebsite",
             "wwwroot");
 
+        private static string SiteUrl => "https://example.com";
+
         [Test]
         public void GivenTheRobotsFile_WhenInspecting_ThenItAllowsCrawlingAndDeclaresTheSitemap()
         {
-            string path = Path.Combine(WebRoot, "robots.txt");
-
-            Assert.That(File.Exists(path), Is.True, "robots.txt must exist.");
-
-            string content = File.ReadAllText(path);
+            string content = SitemapPresentation.RobotsDocument(SiteUrl);
 
             Assert.That(content, Does.Contain("User-agent: *"), "robots.txt must declare a user-agent group.");
             Assert.That(content, Does.Contain("Sitemap: https://"), "robots.txt must declare an absolute HTTPS sitemap location.");
@@ -282,13 +281,7 @@ namespace PersonalPresentationWebsite.ArchitectureTests
         }
 
         private static XDocument LoadSitemap()
-        {
-            string path = Path.Combine(WebRoot, "sitemap.xml");
-
-            Assert.That(File.Exists(path), Is.True, "sitemap.xml must exist.");
-
-            return XDocument.Load(path);
-        }
+            => XDocument.Parse(SitemapPresentation.SitemapDocument(SiteUrl));
 
         private static IEnumerable<string> RazorFiles()
             => Directory

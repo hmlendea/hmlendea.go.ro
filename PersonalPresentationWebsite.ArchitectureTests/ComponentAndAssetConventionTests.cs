@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using NUnit.Framework;
 
 using PersonalPresentationWebsite.ArchitectureTests.Infrastructure;
+using PersonalPresentationWebsite.Presentation;
 
 namespace PersonalPresentationWebsite.ArchitectureTests
 {
@@ -18,33 +19,31 @@ namespace PersonalPresentationWebsite.ArchitectureTests
     {
         private static readonly string WebRoot = Path.Combine(SourceRepository.Root, "PersonalPresentationWebsite", "wwwroot");
 
+        private static string SiteUrl => "https://example.com";
+
         [Test]
-        public void GivenTheWebRoot_WhenInspecting_ThenRobotsAndSitemapArePresent()
+        public void GivenTheSiteUrl_WhenInspecting_ThenRobotsAndSitemapAreGenerated()
         {
-            List<string> missing = [];
+            string robots = SitemapPresentation.RobotsDocument(SiteUrl);
+            System.Xml.Linq.XDocument sitemap = System.Xml.Linq.XDocument.Parse(
+                SitemapPresentation.SitemapDocument(SiteUrl));
 
-            foreach (string file in new[] { "robots.txt", "sitemap.xml" })
+            Assert.Multiple(() =>
             {
-                if (!File.Exists(Path.Combine(WebRoot, file)))
-                {
-                    missing.Add(file);
-                }
-            }
-
-            Assert.That(missing, Is.Empty, "The static web root must publish robots.txt and sitemap.xml.");
+                Assert.That(robots, Does.Contain("User-agent: *"), "robots.txt must declare a user-agent group.");
+                Assert.That(robots, Does.Contain($"Sitemap: {SiteUrl}/sitemap.xml"), "robots.txt must declare an absolute HTTPS sitemap location.");
+                Assert.That(
+                    sitemap.Descendants().Any(element => element.Name.LocalName == "loc"),
+                    Is.True,
+                    "The sitemap must list at least one location.");
+            });
         }
 
         [Test]
         public void GivenTheSitemap_WhenInspecting_ThenItIsWellFormedXmlListingCanonicalUrls()
         {
-            string path = Path.Combine(WebRoot, "sitemap.xml");
-
-            if (!File.Exists(path))
-            {
-                Assert.Ignore("No sitemap.xml is present.");
-            }
-
-            System.Xml.Linq.XDocument document = System.Xml.Linq.XDocument.Load(path);
+            System.Xml.Linq.XDocument document = System.Xml.Linq.XDocument.Parse(
+                SitemapPresentation.SitemapDocument(SiteUrl));
             List<string> locations = document.Descendants()
                 .Where(element => element.Name.LocalName == "loc")
                 .Select(element => element.Value)
@@ -187,7 +186,9 @@ namespace PersonalPresentationWebsite.ArchitectureTests
                 {
                     string href = match.Groups["href"].Value;
 
-                    if (!href.StartsWith("https://", StringComparison.Ordinal))
+                    bool isConfiguredSiteUrl = href.StartsWith("@ProfileSettings.SiteUrl", StringComparison.Ordinal);
+
+                    if (!href.StartsWith("https://", StringComparison.Ordinal) && !isConfiguredSiteUrl)
                     {
                         violations.Add($"{Relative(file)}: canonical link '{href}' must be an absolute HTTPS URL.");
                     }

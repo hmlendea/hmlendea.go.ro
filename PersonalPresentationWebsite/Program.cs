@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 
 using Microsoft.AspNetCore.Builder;
@@ -6,10 +8,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using NuciDAL.Repositories;
 using NuciWeb.HTTP;
 
 using PersonalPresentationWebsite.Components;
 using PersonalPresentationWebsite.Configuration;
+using PersonalPresentationWebsite.DataAccess;
 using PersonalPresentationWebsite.Endpoints;
 
 namespace PersonalPresentationWebsite
@@ -55,11 +59,29 @@ namespace PersonalPresentationWebsite
                 .AddSingletonConfigurations(configuration)
                 .AddSingletonDataStores(contentRootPath);
             builder.Services.AddRazorComponents();
-            builder.Services.AddOutputCache(options => options.AddPolicy(
-                GitHubEndpoints.CachePolicyName,
-                policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes)).SetVaryByQuery([])
-            ));
 
+            RegisterOutputCaching(builder, cacheDurationInMinutes);
+            RegisterSettings(builder);
+            RegisterGitHubClient(builder);
+        }
+
+        private static void RegisterOutputCaching(
+            WebApplicationBuilder builder,
+            int cacheDurationInMinutes)
+            => builder.Services.AddOutputCache(options =>
+            {
+                options.AddPolicy(
+                    GitHubEndpoints.CachePolicyName,
+                    policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes)).SetVaryByQuery([])
+                );
+                options.AddPolicy(
+                    SitemapEndpoints.CachePolicyName,
+                    policy => policy.Expire(TimeSpan.FromMinutes(cacheDurationInMinutes))
+                );
+            });
+
+        private static void RegisterSettings(WebApplicationBuilder builder)
+        {
             FundingSettings fundingSettings = new();
             builder.Configuration
                 .GetSection(FundingSettings.SectionName)
@@ -72,7 +94,15 @@ namespace PersonalPresentationWebsite
                 .Bind(profileSettings);
             builder.Services.AddSingleton(profileSettings);
 
-            builder.Services.AddSingleton<HttpClient>(services =>
+            GitHubSettings gitHubSettings = new();
+            builder.Configuration
+                .GetSection(GitHubSettings.SectionName)
+                .Bind(gitHubSettings);
+            builder.Services.AddSingleton(gitHubSettings);
+        }
+
+        private static void RegisterGitHubClient(WebApplicationBuilder builder)
+            => builder.Services.AddSingleton<HttpClient>(services =>
             {
                 HttpClient client = HttpClientCreator.Create();
                 client.BaseAddress = new Uri("https://api.github.com/");
@@ -81,7 +111,6 @@ namespace PersonalPresentationWebsite
 
                 return client;
             });
-        }
 
         private static void ConfigurePipeline(WebApplication app)
         {
@@ -96,7 +125,16 @@ namespace PersonalPresentationWebsite
             app.UseAntiforgery();
             app.UseOutputCache();
 
-            app.MapGitHubEndpoints();
+            ProfileSettings profileSettings =
+                app.Services.GetRequiredService<ProfileSettings>();
+            IFileRepository<PortfolioItemDataObject> portfolioRepository =
+                app.Services.GetRequiredService<IFileRepository<PortfolioItemDataObject>>();
+            IEnumerable<string> gitHubRepositories = portfolioRepository.GetAll()
+                .SelectMany(portfolioItem => portfolioItem.GithubRepositories)
+                .Select(repository => $"repos/{repository.Repository}");
+
+            app.MapGitHubEndpoints(profileSettings, gitHubRepositories);
+            app.MapSitemapEndpoints(profileSettings);
             app.MapStaticAssets();
             app.MapRazorComponents<App>();
         }

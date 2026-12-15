@@ -112,7 +112,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
         }
 
         private static string BuildRepositoriesResource(int page)
-            => $"users/hmlendea/repos?per_page=100&page={page}";
+            => TestGitHubIdentity.RepositoriesResource(page);
 
         private static string BuildRepositoriesPage(int repositoryCount)
         {

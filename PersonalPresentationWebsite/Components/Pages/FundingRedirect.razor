@@ -1,9 +1,10 @@
 @page "/fund.html"
+@inject ProfileSettings ProfileSettings
 <PageTitle>Redirecting...</PageTitle>
 
 <HeadContent>
     <meta http-equiv="refresh" content="0; url=/funding/">
-    <link rel="canonical" href="https://hmlendea.go.ro/funding/">
+    <link rel="canonical" href="@ProfileSettings.SiteUrl/funding/">
 </HeadContent>
 
 <script>window.location.replace('/funding/');</script>

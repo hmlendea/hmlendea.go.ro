@@ -16,15 +16,15 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
 
         private HttpClient client = null!;
 
-        private static string Repository => "narivia";
+        private static string Repository => TestGitHubIdentity.Repository;
 
-        private static string RepositoryEndpoint => "/api/github/repos/hmlendea/narivia";
+        private static string RepositoryEndpoint => TestGitHubIdentity.RepositoryEndpoint;
 
-        private static string RepositoryResource => "repos/hmlendea/narivia";
+        private static string RepositoryResource => TestGitHubIdentity.RepositoryResource;
 
-        private static string LatestReleaseEndpoint => "/api/github/repos/hmlendea/narivia/releases/latest";
+        private static string LatestReleaseEndpoint => TestGitHubIdentity.LatestReleaseEndpoint;
 
-        private static string LatestReleaseResource => "repos/hmlendea/narivia/releases/latest";
+        private static string LatestReleaseResource => TestGitHubIdentity.LatestReleaseResource;
 
         [SetUp]
         public void SetUp()
@@ -45,7 +45,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
         {
             factory.GitHubHandler.EnqueueJsonResponse(
                 RepositoryResource,
-                """{"name":"narivia","stargazers_count":37,"forks_count":5}""");
+                """{"name":"octokit","stargazers_count":37,"forks_count":5}""");
 
             using HttpResponseMessage response = await client.GetAsync(RepositoryEndpoint);
             using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -53,7 +53,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
             Assert.Multiple(() =>
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-                Assert.That(document.RootElement.GetProperty("name").GetString(), Is.EqualTo("narivia"));
+                Assert.That(document.RootElement.GetProperty("name").GetString(), Is.EqualTo("octokit"));
                 Assert.That(document.RootElement.GetProperty("stargazers_count").GetInt32(), Is.EqualTo(37));
                 Assert.That(factory.GitHubHandler.RequestedResources, Does.Contain(RepositoryResource));
             });
@@ -109,7 +109,7 @@ namespace PersonalPresentationWebsite.IntegrationTests.Endpoints
         [Test]
         public async Task GivenAnUnknownRepository_WhenRequestingIt_ThenNotNullIsReturned()
         {
-            using HttpResponseMessage response = await client.GetAsync("/api/github/repos/hmlendea/unknown-repository");
+            using HttpResponseMessage response = await client.GetAsync($"/api/github/repos/{TestGitHubIdentity.Username}/unknown-repository");
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }

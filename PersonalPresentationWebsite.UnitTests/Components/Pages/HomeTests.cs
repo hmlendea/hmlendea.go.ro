@@ -42,6 +42,18 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             "Consultant at Example Corp", "Internship at Example Corp", "Junior at Example Corp"
         ];
 
+        private static readonly string[] expectedAboutParagraphs =
+        [
+            "First about paragraph.", "Second about paragraph.", "Third about paragraph.",
+            "Fourth about paragraph."
+        ];
+
+        private static readonly string[] expectedAboutColumnTexts =
+        [
+            "First about paragraph.Second about paragraph.",
+            "Third about paragraph.Fourth about paragraph."
+        ];
+
         private static readonly string[] expectedTimelineItemClasses =
         [
             "", "timeline-inverted", ""
@@ -65,6 +77,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             testContext.Services.AddSingleton<IFileRepository<TimelineEventDataObject>>(
                 new InMemoryTimelineRepository(SampleTimelineEvents()));
             testContext.Services.AddSingleton(SampleProfile());
+            testContext.Services.AddSingleton(
+                new GitHubSettings { RegistrationDate = "2020-01-15" });
         }
 
         [TearDown]
@@ -96,6 +110,16 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     component.Find($"#mainNav .nav-link[href='{sectionIdentifier}']"),
                     Is.Not.Null);
             }
+        }
+
+        [Test]
+        public void GivenTheHomePage_WhenRendering_ThenTheImpactCaptionUsesTheRegistrationDate()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            Assert.That(
+                component.Find(".impact-caption").TextContent.Trim(),
+                Is.EqualTo("Since January 2020"));
         }
 
         [Test]
@@ -213,7 +237,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Does.Contain("https://github.com/search?q=author%3Atux&type=pullrequests"));
                 Assert.That(
                     component.Find(".copyright a").GetAttribute("href"),
-                    Is.EqualTo("https://github.com/tux/hmlendea.go.ro"));
+                    Is.EqualTo("https://github.com/tux/personal-presentation-website"));
             }
         }
 
@@ -233,6 +257,26 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                         component.Find($"#{modal.Id} .portfolio-modal-title").TextContent.Trim(),
                         Is.Not.Empty);
                 }
+            }
+        }
+
+        [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenTypewriterPhrasesAndAboutParagraphsAreDisplayed()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".typewrite").GetAttribute("data-type"),
+                    Is.EqualTo("[\"First phrase\",\"Second phrase\"]"));
+                Assert.That(
+                    component.FindAll("#about .row > div")
+                        .Select(column => column.TextContent.Trim()),
+                    Is.EqualTo(expectedAboutColumnTexts));
+                Assert.That(
+                    component.FindAll("#about p").Select(paragraph => paragraph.TextContent.Trim()),
+                    Is.EqualTo(expectedAboutParagraphs));
             }
         }
 
@@ -296,21 +340,53 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             => new()
             {
                 Id = "main",
-                ProgrammingLanguages = new Dictionary<string, SkillLevelDataObject?>
-                {
-                    ["cSharp"] = new SkillLevelDataObject
+                Categories =
+                [
+                    new SkillCategoryDefinitionDataObject
                     {
-                        Description = "Primary language.",
-                        Level = 5,
-                        LevelText = "Expert"
+                        Key = "programmingLanguages",
+                        Icon = "code",
+                        Title = "Programming Languages",
+                        Skills =
+                        [
+                            new SkillDataObject
+                            {
+                                Key = "cSharp",
+                                Name = "C#",
+                                PopupName = "C#",
+                                Description = "Primary language.",
+                                Level = 5,
+                                LevelText = "Expert"
+                            },
+                            new SkillDataObject
+                            {
+                                Key = "bash",
+                                Name = "Bash",
+                                PopupName = "Bash"
+                            }
+                        ]
                     },
-                    ["bash"] = null
-                },
-                SoftSkills = new Dictionary<string, string?>
-                {
-                    ["reliability"] = "Reliability",
-                    ["criticalThinking"] = null
-                }
+                    new SkillCategoryDefinitionDataObject
+                    {
+                        Key = "softSkills",
+                        Icon = "people-group",
+                        Title = "Soft Skills",
+                        Skills =
+                        [
+                            new SkillDataObject
+                            {
+                                Key = "reliability",
+                                Name = "Reliability",
+                                Value = "Reliability"
+                            },
+                            new SkillDataObject
+                            {
+                                Key = "criticalThinking",
+                                Name = "Critical Thinking"
+                            }
+                        ]
+                    }
+                ]
             };
 
         private static ProfileSettings SampleProfile()
@@ -320,6 +396,12 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 SiteUrl = "https://example.com",
                 AvatarUrl = "https://example.com/avatar.png",
                 Description = "Software engineer.",
+                TypewriterPhrases = ["First phrase", "Second phrase"],
+                AboutParagraphs =
+                [
+                    "First about paragraph.", "Second about paragraph.", "Third about paragraph.",
+                    "Fourth about paragraph."
+                ],
                 EmailAddress = "tux@example.com",
                 PhoneNumber = "@tux (Signal)",
                 PhoneUrl = "https://signal.me/#eu/example",
@@ -331,6 +413,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 SteamProfileId = "76561190000000000",
                 NexusModsUsername = "TuxFan",
                 GitHubUsername = "tux",
+                GitHubSourceRepository = "personal-presentation-website",
                 DeviantArtUsername = "tuxart"
             };
     }
