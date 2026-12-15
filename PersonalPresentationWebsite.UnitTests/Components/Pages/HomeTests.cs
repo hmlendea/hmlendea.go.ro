@@ -12,6 +12,7 @@ using NUnit.Framework;
 using NuciDAL.Repositories;
 
 using PersonalPresentationWebsite.Components.Pages;
+using PersonalPresentationWebsite.Configuration;
 using PersonalPresentationWebsite.DataAccess;
 
 namespace PersonalPresentationWebsite.UnitTests.Components.Pages
@@ -30,6 +31,12 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             "#impact-prs", "#impact-issues", "#impact-commits"
         ];
 
+        private static readonly string[] expectedSteamAddresses =
+        [
+            "https://steamcommunity.com/profiles/76561190000000000",
+            "https://steamcommunity.com/profiles/76561190000000000/myworkshopfiles"
+        ];
+
         private BunitContext testContext = null!;
 
         [SetUp]
@@ -40,6 +47,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 new InMemoryPortfolioRepository());
             testContext.Services.AddSingleton<IFileRepository<SkillCategoryDataObject>>(
                 new InMemorySkillsRepository(SampleSkillsData()));
+            testContext.Services.AddSingleton(SampleProfile());
         }
 
         [TearDown]
@@ -109,8 +117,86 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Has.Member("C#C#Primary language.★★★★★\u2002Expert")
                         .And.Member("Reliability"));
                 Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Bash"));
-                Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Critical Thinking"));
+                Assert.That(
+                    component.Find("#skills").TextContent,
+                    Does.Not.Contain("Critical Thinking"));
                 Assert.That(component.FindAll(".skill-category"), Has.Count.EqualTo(2));
+            }
+        }
+
+        [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenIdentityAndContactsAreDisplayed()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".masthead-heading").TextContent.Trim(),
+                    Is.EqualTo("Tux the Penguin"));
+                Assert.That(
+                    component.Find(".masthead-avatar").GetAttribute("src"),
+                    Is.EqualTo("https://example.com/avatar.png"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("tux@example.com"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("@tux (Signal)"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("Cluj-Napoca, Romania"));
+                Assert.That(component.FindAll("#contact .row"), Has.Count.EqualTo(3));
+            }
+        }
+
+        [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenSocialAndWorkLinksAreDerivedFromTheIdentifiers()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".icoMastodon").GetAttribute("href"),
+                    Is.EqualTo("https://mastodon.example/@tux"));
+                Assert.That(
+                    component.Find(".icoPixelfed").GetAttribute("href"),
+                    Is.EqualTo("https://pixelfed.social/@tux"));
+                Assert.That(
+                    component.Find(".icoLinkedIn").GetAttribute("href"),
+                    Is.EqualTo("https://linkedin.com/in/tux-the-penguin"));
+                Assert.That(
+                    component.FindAll(".icoSteam").Select(link => link.GetAttribute("href")),
+                    Is.EqualTo(expectedSteamAddresses));
+                Assert.That(
+                    component.Find(".icoGitHub").GetAttribute("href"),
+                    Is.EqualTo("https://github.com/tux"));
+                Assert.That(
+                    component.Find(".icoDeviantArt").GetAttribute("href"),
+                    Is.EqualTo("https://tuxart.deviantart.com"));
+                Assert.That(
+                    component.Find(".icoNexus").GetAttribute("href"),
+                    Is.EqualTo("https://next.nexusmods.com/profile/TuxFan/mods?sortBy=downloads"));
+            }
+        }
+
+        [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenGitHubImpactAndSourceLinksUseTheUsername()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".impact-stat-link[href*='tab=followers']").GetAttribute("href"),
+                    Is.EqualTo("https://github.com/tux?tab=followers"));
+                Assert.That(
+                    component.FindAll(".impact-stat-link").Select(link => link.GetAttribute("href")),
+                    Does.Contain("https://github.com/search?q=author%3Atux&type=pullrequests"));
+                Assert.That(
+                    component.Find(".copyright a").GetAttribute("href"),
+                    Is.EqualTo("https://github.com/tux/hmlendea.go.ro"));
             }
         }
 
@@ -152,6 +238,27 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     ["reliability"] = "Reliability",
                     ["criticalThinking"] = null
                 }
+            };
+
+        private static ProfileSettings SampleProfile()
+            => new()
+            {
+                Name = "Tux the Penguin",
+                SiteUrl = "https://example.com",
+                AvatarUrl = "https://example.com/avatar.png",
+                Description = "Software engineer.",
+                EmailAddress = "tux@example.com",
+                PhoneNumber = "@tux (Signal)",
+                PhoneUrl = "https://signal.me/#eu/example",
+                LocationLabel = "Cluj-Napoca, Romania",
+                LocationUrl = "https://example.com/maps",
+                MastodonHandle = "@tux@mastodon.example",
+                PixelfedHandle = "@tux@pixelfed.social",
+                LinkedInUsername = "tux-the-penguin",
+                SteamProfileId = "76561190000000000",
+                NexusModsUsername = "TuxFan",
+                GitHubUsername = "tux",
+                DeviantArtUsername = "tuxart"
             };
     }
 }

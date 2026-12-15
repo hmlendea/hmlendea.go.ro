@@ -1,5 +1,6 @@
 @page "/funding"
 @inject FundingSettings FundingSettings
+@inject ProfileSettings ProfileSettings
 
 <PageTitle>Mlendea Horațiu</PageTitle>
 
@@ -20,22 +21,22 @@
                 <div class="collapse navbar-collapse" id="navbarResponsive">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://github.com/hmlendea">
+                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://github.com/@ProfileSettings.GitHubUsername">
                                 <i class="fab fa-fw fa-github"></i> GitHub
                             </a>
                         </li>
                         <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://hori873.deviantart.com">
+                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://@(ProfileSettings.DeviantArtUsername).deviantart.com">
                                 <i class="fab fa-fw fa-deviantart"></i> DeviantArt
                             </a>
                         </li>
                         <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://steamcommunity.com/id/76561998136141589/myworkshopfiles">
+                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://steamcommunity.com/profiles/@ProfileSettings.SteamProfileId/myworkshopfiles">
                                 <i class="fab fa-fw fa-steam"></i> Steam Workshop
                             </a>
                         </li>
                         <li class="nav-item mx-0 mx-lg-1">
-                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://nexusmods.com/users/1823210?tab=user+files">
+                            <a class="nav-link py-3 px-0 px-lg-3 rounded js-scroll-trigger" href="https://next.nexusmods.com/profile/@ProfileSettings.NexusModsUsername/mods?sortBy=downloads">
                                 <i class="fas fa-compress-arrows-alt"></i> Nexus Mods
                             </a>
                         </li>
