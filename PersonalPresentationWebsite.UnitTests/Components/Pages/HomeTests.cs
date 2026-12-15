@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +38,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             testContext = new BunitContext();
             testContext.Services.AddSingleton<IFileRepository<PortfolioItemDataObject>>(
                 new InMemoryPortfolioRepository());
+            testContext.Services.AddSingleton<IFileRepository<SkillCategoryDataObject>>(
+                new InMemorySkillsRepository(SampleSkillsData()));
         }
 
         [TearDown]
@@ -86,9 +89,29 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         {
             IRenderedComponent<Home> component = testContext.Render<Home>();
 
-            Assert.That(component.FindAll("#portfolio .filter-button"), Has.Count.EqualTo(6));
-            Assert.That(component.FindAll("#portfolio-gallery .portfolio-item"), Has.Count.EqualTo(16));
-            Assert.That(component.FindAll(".portfolio-modal"), Has.Count.EqualTo(16));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(component.FindAll("#portfolio .filter-button"), Has.Count.EqualTo(6));
+                Assert.That(component.FindAll("#portfolio-gallery .portfolio-item"), Has.Count.EqualTo(16));
+                Assert.That(component.FindAll(".portfolio-modal"), Has.Count.EqualTo(16));
+            }
+        }
+
+        [Test]
+        public void GivenSkillsData_WhenRenderingTheHomePage_ThenOnlyPresentSkillsAreDisplayed()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.FindAll(".skill-tag").Select(skillTag => skillTag.TextContent.Trim()),
+                    Has.Member("C#C#Primary language.★★★★★\u2002Expert")
+                        .And.Member("Reliability"));
+                Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Bash"));
+                Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Critical Thinking"));
+                Assert.That(component.FindAll(".skill-category"), Has.Count.EqualTo(2));
+            }
         }
 
         [Test]
@@ -98,13 +121,37 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
 
             foreach (IElement modal in component.FindAll(".portfolio-modal"))
             {
-                Assert.That(
-                    component.Find($"#portfolio-gallery [data-bs-target='#{modal.Id}']"),
-                    Is.Not.Null);
-                Assert.That(
-                    component.Find($"#{modal.Id} .portfolio-modal-title").TextContent.Trim(),
-                    Is.Not.Empty);
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(
+                        component.Find($"#portfolio-gallery [data-bs-target='#{modal.Id}']"),
+                        Is.Not.Null);
+                    Assert.That(
+                        component.Find($"#{modal.Id} .portfolio-modal-title").TextContent.Trim(),
+                        Is.Not.Empty);
+                }
             }
         }
+
+        private static SkillCategoryDataObject SampleSkillsData()
+            => new()
+            {
+                Id = "main",
+                ProgrammingLanguages = new Dictionary<string, SkillLevelDataObject?>
+                {
+                    ["cSharp"] = new SkillLevelDataObject
+                    {
+                        Description = "Primary language.",
+                        Level = 5,
+                        LevelText = "Expert"
+                    },
+                    ["bash"] = null
+                },
+                SoftSkills = new Dictionary<string, string?>
+                {
+                    ["reliability"] = "Reliability",
+                    ["criticalThinking"] = null
+                }
+            };
     }
 }

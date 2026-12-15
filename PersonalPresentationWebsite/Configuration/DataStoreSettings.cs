@@ -9,21 +9,32 @@ namespace PersonalPresentationWebsite.Configuration
 
         public string PortfolioPath { get; set; } = string.Empty;
 
+        public string SkillsPath { get; set; } = string.Empty;
+
         public string ResolvePortfolioPath(string contentRootPath)
+            => ResolvePath(PortfolioPath, nameof(PortfolioPath), contentRootPath);
+
+        public string ResolveSkillsPath(string contentRootPath)
+            => ResolvePath(SkillsPath, nameof(SkillsPath), contentRootPath);
+
+        private string ResolvePath(
+            string path,
+            string propertyName,
+            string contentRootPath)
         {
-            if (string.IsNullOrWhiteSpace(PortfolioPath))
+            if (string.IsNullOrWhiteSpace(path))
             {
                 throw new ArgumentException(
-                    "The portfolio data store path must be configured.",
-                    $"{SectionName}:{nameof(PortfolioPath)}");
+                    "A data store path must be configured.",
+                    $"{SectionName}:{propertyName}");
             }
 
-            if (Path.IsPathFullyQualified(PortfolioPath))
+            if (Path.IsPathFullyQualified(path))
             {
-                return Path.GetFullPath(PortfolioPath);
+                return Path.GetFullPath(path);
             }
 
-            return Path.GetFullPath(Path.Combine(contentRootPath, PortfolioPath));
+            return Path.GetFullPath(Path.Combine(contentRootPath, path));
         }
     }
 }
