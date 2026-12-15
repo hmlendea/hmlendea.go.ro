@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,7 +36,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         {
             testContext = new BunitContext();
             testContext.Services.AddSingleton<IFileRepository<PortfolioItemDataObject>>(
-                new JsonRepository<PortfolioItemDataObject>(PortfolioStorePath()));
+                new InMemoryPortfolioRepository());
         }
 
         [TearDown]
@@ -109,8 +106,5 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Is.Not.Empty);
             }
         }
-
-        private static string PortfolioStorePath()
-            => Path.Combine(AppContext.BaseDirectory, "Data", "portfolio.json");
     }
 }
