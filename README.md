@@ -111,7 +111,7 @@ After the application has started, the console reports the addresses it is liste
 
 | File | Scope | Purpose |
 |------|-------|---------|
-| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the data store path, the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
+| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the data store path, the profile identity and contact details, the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
 
 ### Settings
 
@@ -120,6 +120,16 @@ The subsequent settings are recognised:
 |---------|-----|------|---------|----------|-------------|
 | `dataStore` | `portfolioPath` | `string` | `Data/portfolio.json` | Yes | Path of the JSON data store holding the portfolio items. A relative path is resolved against the content root; an absolute path is used as configured. |
 | `dataStore` | `skillsPath` | `string` | `Data/skills.json` | Yes | Path of the JSON data store holding the skills values. A relative path is resolved against the content root; an absolute path is used as configured. Skill names, icons, and category titles are predefined in code; the JSON supplies only each skill's description and level. A skill whose value is `null` or whose key is missing is omitted from the interface, and a category with no remaining skills is omitted as well. |
+| `profile` | `name` | `string` | `""` | No | Display name shown in the page title, navigation brand, masthead heading, meta author tags, and copyright line. |
+| `profile` | `siteUrl` | `string` | `""` | No | Base URL of the site, without a trailing slash; used for the Open Graph and Twitter URL tags. |
+| `profile` | `avatarUrl` | `string` | `""` | No | Avatar image shown in the masthead, used as the favicon, and referenced by the Open Graph and Twitter image tags. |
+| `profile` | `description` | `string` | `""` | No | Short professional description used for the Open Graph and Twitter description tags. |
+| `profile` | `emailAddress` | `string` | `""` | No | Contact e-mail address; the e-mail contact row is skipped when empty. The link address is derived from it. |
+| `profile` | `phoneLabel` | `string` | `""` | No | Phone contact label, for example a Signal handle; the phone contact row is skipped when empty. |
+| `profile` | `phoneUrl` | `string` | `""` | No | Phone contact link address, for example a Signal profile URL. |
+| `profile` | `locationLabel` | `string` | `""` | No | Location contact label; the location contact row is skipped when empty. |
+| `profile` | `locationUrl` | `string` | `""` | No | Location contact link address, for example a maps URL. |
+| `profile` | `mastodonProfileUrl` | `string` | `""` | No | Mastodon profile URL, used for the identity link tag and the footer social link. |
 | `gitHub` | `cacheDurationInMinutes` | `integer` | `30` | No | Number of minutes for which GitHub API responses are cached. |
 | `funding` | `patreonUsername` | `string` | `""` | No | Patreon account name; the channel is skipped when empty. |
 | `funding` | `revolutUsername` | `string` | `""` | No | Revolut account name; the channel is skipped when empty. |
@@ -148,7 +158,7 @@ Configuration is resolved through the standard ASP.NET Core providers. From high
 
 ### Reload Behaviour
 
-`dataStore:portfolioPath`, `dataStore:skillsPath`, `gitHub:cacheDurationInMinutes`, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
+`dataStore:portfolioPath`, `dataStore:skillsPath`, `gitHub:cacheDurationInMinutes`, the `profile` values, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
 
 ### Profiles and Scopes
 
@@ -173,7 +183,7 @@ A value below `30` for `gitHub:cacheDurationInMinutes` causes the application to
 
 An empty or blank `dataStore:portfolioPath` or `dataStore:skillsPath` causes the application to throw `ArgumentException` while starting, so the process refuses to run until the path is corrected.
 
-A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
+A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A contact row is likewise rendered only when its value is present, so clearing or omitting `profile:emailAddress`, `profile:phoneLabel`, or `profile:locationLabel` removes that row from the contact section. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
 
 ## 🧩 Compatibility
 

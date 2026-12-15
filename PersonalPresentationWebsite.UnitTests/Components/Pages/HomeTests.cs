@@ -12,6 +12,7 @@ using NUnit.Framework;
 using NuciDAL.Repositories;
 
 using PersonalPresentationWebsite.Components.Pages;
+using PersonalPresentationWebsite.Configuration;
 using PersonalPresentationWebsite.DataAccess;
 
 namespace PersonalPresentationWebsite.UnitTests.Components.Pages
@@ -40,6 +41,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 new InMemoryPortfolioRepository());
             testContext.Services.AddSingleton<IFileRepository<SkillCategoryDataObject>>(
                 new InMemorySkillsRepository(SampleSkillsData()));
+            testContext.Services.AddSingleton(SampleProfile());
         }
 
         [TearDown]
@@ -109,8 +111,36 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Has.Member("C#C#Primary language.★★★★★\u2002Expert")
                         .And.Member("Reliability"));
                 Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Bash"));
-                Assert.That(component.Find("#skills").TextContent, Does.Not.Contain("Critical Thinking"));
+                Assert.That(
+                    component.Find("#skills").TextContent,
+                    Does.Not.Contain("Critical Thinking"));
                 Assert.That(component.FindAll(".skill-category"), Has.Count.EqualTo(2));
+            }
+        }
+
+        [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenIdentityAndContactsAreDisplayed()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".masthead-heading").TextContent.Trim(),
+                    Is.EqualTo("Tux the Penguin"));
+                Assert.That(
+                    component.Find(".masthead-avatar").GetAttribute("src"),
+                    Is.EqualTo("https://example.com/avatar.png"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("tux@example.com"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("@tux (Signal)"));
+                Assert.That(
+                    component.Find("#contact").TextContent,
+                    Does.Contain("Cluj-Napoca, Romania"));
+                Assert.That(component.FindAll("#contact .row"), Has.Count.EqualTo(3));
             }
         }
 
@@ -152,6 +182,21 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     ["reliability"] = "Reliability",
                     ["criticalThinking"] = null
                 }
+            };
+
+        private static ProfileSettings SampleProfile()
+            => new()
+            {
+                Name = "Tux the Penguin",
+                SiteUrl = "https://example.com",
+                AvatarUrl = "https://example.com/avatar.png",
+                Description = "Software engineer.",
+                EmailAddress = "tux@example.com",
+                PhoneLabel = "@tux (Signal)",
+                PhoneUrl = "https://signal.me/#eu/example",
+                LocationLabel = "Cluj-Napoca, Romania",
+                LocationUrl = "https://example.com/maps",
+                MastodonProfileUrl = "https://mastodon.example/@tux"
             };
     }
 }

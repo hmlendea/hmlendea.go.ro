@@ -78,6 +78,12 @@ namespace PersonalPresentationWebsite
                 .Bind(fundingSettings);
             builder.Services.AddSingleton(fundingSettings);
 
+            ProfileSettings profileSettings = new();
+            builder.Configuration
+                .GetSection(ProfileSettings.SectionName)
+                .Bind(profileSettings);
+            builder.Services.AddSingleton(profileSettings);
+
             builder.Services.AddSingleton<HttpClient>(services =>
             {
                 HttpClient client = HttpClientCreator.Create();
