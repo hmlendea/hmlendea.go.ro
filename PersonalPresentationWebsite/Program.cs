@@ -46,8 +46,10 @@ namespace PersonalPresentationWebsite
 
             string portfolioPath = dataStoreSettings.ResolvePortfolioPath(
                 builder.Environment.ContentRootPath);
+            string skillsPath = dataStoreSettings.ResolveSkillsPath(
+                builder.Environment.ContentRootPath);
 
-            RegisterServices(builder, cacheDurationInMinutes, portfolioPath);
+            RegisterServices(builder, cacheDurationInMinutes, portfolioPath, skillsPath);
 
             WebApplication app = builder.Build();
 
@@ -59,9 +61,11 @@ namespace PersonalPresentationWebsite
         private static void RegisterServices(
             WebApplicationBuilder builder,
             int cacheDurationInMinutes,
-            string portfolioPath)
+            string portfolioPath,
+            string skillsPath)
         {
             builder.Services.AddJsonRepository<PortfolioItemDataObject>(() => portfolioPath);
+            builder.Services.AddJsonRepository<SkillCategoryDataObject>(() => skillsPath);
             builder.Services.AddRazorComponents();
             builder.Services.AddOutputCache(options => options.AddPolicy(
                 GitHubEndpoints.CachePolicyName,

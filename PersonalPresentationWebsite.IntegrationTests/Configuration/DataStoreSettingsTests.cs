@@ -60,6 +60,38 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
             Assert.That(settings.PortfolioPath, Is.EqualTo("Data/custom-portfolio.json"));
         }
 
+        [Test]
+        public void GivenARelativeSkillsPath_WhenResolving_ThenItIsRootedAtTheContentRoot()
+        {
+            DataStoreSettings settings = BindDataStoreSettings(
+                "dataStore:skillsPath",
+                "Data/custom-skills.json");
+
+            string expectedPath = Path.GetFullPath(
+                Path.Combine(contentRootPath, "Data", "custom-skills.json"));
+
+            Assert.That(
+                settings.ResolveSkillsPath(contentRootPath),
+                Is.EqualTo(expectedPath));
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public void GivenABlankSkillsPath_WhenResolving_ThenTheApplicationRefusesToStart(string skillsPath)
+        {
+            DataStoreSettings settings = BindDataStoreSettings(
+                "dataStore:skillsPath",
+                skillsPath);
+
+            string paramNameProperty = nameof(ArgumentException.ParamName);
+
+            Assert.That(
+                () => settings.ResolveSkillsPath(contentRootPath),
+                Throws.TypeOf<ArgumentException>()
+                    .With.Property(paramNameProperty)
+                    .EqualTo($"{DataStoreSettings.SectionName}:{nameof(DataStoreSettings.SkillsPath)}"));
+        }
+
         [TestCase("")]
         [TestCase("   ")]
         public void GivenABlankPortfolioPath_WhenResolving_ThenTheApplicationRefusesToStart(string portfolioPath)
