@@ -10,7 +10,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="NuciDAL" Version="4.3.2" />
     <PackageReference Include="NuciWeb.HTTP" Version="1.7.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Data/portfolio.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

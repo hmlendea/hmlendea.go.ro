@@ -111,13 +111,14 @@ After the application has started, the console reports the addresses it is liste
 
 | File | Scope | Purpose |
 |------|-------|---------|
-| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
+| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the data store path, the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
 
 ### Settings
 
 The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
+| `dataStore` | `portfolioPath` | `string` | `Data/portfolio.json` | Yes | Path of the JSON data store holding the portfolio items. A relative path is resolved against the content root; an absolute path is used as configured. |
 | `gitHub` | `cacheDurationInMinutes` | `integer` | `30` | No | Number of minutes for which GitHub API responses are cached. |
 | `funding` | `patreonUsername` | `string` | `""` | No | Patreon account name; the channel is skipped when empty. |
 | `funding` | `revolutUsername` | `string` | `""` | No | Revolut account name; the channel is skipped when empty. |
@@ -146,7 +147,7 @@ Configuration is resolved through the standard ASP.NET Core providers. From high
 
 ### Reload Behaviour
 
-`gitHub:cacheDurationInMinutes` and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
+`dataStore:portfolioPath`, `gitHub:cacheDurationInMinutes`, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
 
 ### Profiles and Scopes
 
@@ -168,6 +169,8 @@ Outside the development environment the application registers the exception hand
 ### Validation
 
 A value below `30` for `gitHub:cacheDurationInMinutes` causes the application to throw `ArgumentOutOfRangeException` while starting, so the process refuses to run until the value is corrected.
+
+An empty or blank `dataStore:portfolioPath` causes the application to throw `ArgumentException` while starting, so the process refuses to run until the path is corrected.
 
 A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
 

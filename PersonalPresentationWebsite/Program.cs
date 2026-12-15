@@ -6,10 +6,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using NuciDAL.DependencyInjection;
+
 using NuciWeb.HTTP;
 
 using PersonalPresentationWebsite.Components;
 using PersonalPresentationWebsite.Configuration;
+using PersonalPresentationWebsite.DataAccess;
 using PersonalPresentationWebsite.Endpoints;
 
 namespace PersonalPresentationWebsite
@@ -36,7 +39,15 @@ namespace PersonalPresentationWebsite
                 );
             }
 
-            RegisterServices(builder, cacheDurationInMinutes);
+            DataStoreSettings dataStoreSettings = new();
+            builder.Configuration
+                .GetSection(DataStoreSettings.SectionName)
+                .Bind(dataStoreSettings);
+
+            string portfolioPath = dataStoreSettings.ResolvePortfolioPath(
+                builder.Environment.ContentRootPath);
+
+            RegisterServices(builder, cacheDurationInMinutes, portfolioPath);
 
             WebApplication app = builder.Build();
 
@@ -47,8 +58,10 @@ namespace PersonalPresentationWebsite
 
         private static void RegisterServices(
             WebApplicationBuilder builder,
-            int cacheDurationInMinutes)
+            int cacheDurationInMinutes,
+            string portfolioPath)
         {
+            builder.Services.AddJsonRepository<PortfolioItemDataObject>(() => portfolioPath);
             builder.Services.AddRazorComponents();
             builder.Services.AddOutputCache(options => options.AddPolicy(
                 GitHubEndpoints.CachePolicyName,

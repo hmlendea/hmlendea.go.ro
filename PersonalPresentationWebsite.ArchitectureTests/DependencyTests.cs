@@ -59,7 +59,9 @@ namespace PersonalPresentationWebsite.ArchitectureTests
                         $"{ProductionNamespaces.Components}.Layout",
                         $"{ProductionNamespaces.Components}.Pages",
                         ProductionNamespaces.Configuration,
-                        ProductionNamespaces.Endpoints
+                        ProductionNamespaces.DataAccess,
+                        ProductionNamespaces.Endpoints,
+                        ProductionNamespaces.Presentation
                     }));
         }
 

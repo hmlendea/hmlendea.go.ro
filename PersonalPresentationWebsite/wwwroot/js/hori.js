@@ -41,29 +41,12 @@ function fetchGitHub(resource) {
 
 // GitHub Stars & Version Badges — fetched lazily, cached server-side
 (function() {
-    var repoMap = {
-        '#portfolioModalNarivia':                [['hmlendea/narivia']],
-        '#portfolioModalMoreCulturalNames':      [['hmlendea/more-cultural-names']],
-        '#portfolioModalGeForceNowElectron':     [['hmlendea/gfn-electron']],
-        '#portfolioModalPersonalLogManager':     [['hmlendea/personal-log-manager', 'API'], ['hmlendea/personal-log-manager-client', 'Client']],
-        '#portfolioModalIptvPlaylistAggregator': [['hmlendea/iptv-playlist-aggregator']],
-        '#portfolioModalUniversalNameGenerator': [['hmlendea/universal-name-generator']],
-        '#portfolioModalDuolingoDesktop':        [['hmlendea/duolingo-desktop']],
-        '#portfolioModalBitwardenVaultManager':  [['hmlendea/bitwarden-vault-manager']],
-        '#portfolioModalTransliterationAPI':     [['hmlendea/transliteration-api']],
-        '#portfolioModalMemoryBlocks':           [['hmlendea/memoryblocks']],
-        '#portfolioModalSokoGrump':              [['hmlendea/sokogrump']],
-        '#portfolioModalMinesweeper':            [['hmlendea/minesweeper']],
-        '#portfolioModalNuciLog':                [['hmlendea/nucilog', 'NuciLog'], ['hmlendea/nucilog.core', 'NuciLog.Core']],
-        '#portfolioModalBackgammon':             [['hmlendea/backgammon-by-horatiu']],
-        '#portfolioModalNuciAPI':                [['hmlendea/nuciapi', 'NuciAPI'], ['hmlendea/nuciapi.client', 'Client'], ['hmlendea/nuciapi.controllers', 'Controllers'], ['hmlendea/nuciapi.middleware', 'Middleware'], ['hmlendea/nuciapi.middleware.exceptionhandling', 'ExceptionHandling'], ['hmlendea/nuciapi.middleware.logging', 'Logging'], ['hmlendea/nuciapi.middleware.security', 'Security']],
-        '#portfolioModalNuciWebAutomation':      [['hmlendea/nuciweb.automation', 'NuciWeb.Automation'], ['hmlendea/nuciweb.automation.selenium', 'Selenium'], ['hmlendea/nuciweb.automation.playwright', 'Playwright']]
-    };
-
-    Object.keys(repoMap).forEach(function(modalSelector) {
-        var modal = document.querySelector(modalSelector);
-        if (!modal) return;
-        var repos = repoMap[modalSelector];
+    document.querySelectorAll('[data-github-repositories]').forEach(function(modal) {
+        var repos;
+        try {
+            repos = JSON.parse(modal.getAttribute('data-github-repositories')).map(function(r) { return [r.repository, r.label || undefined]; });
+        } catch (e) { return; }
+        if (!repos || repos.length === 0) return;
         var repoSlugs = repos.map(function(r) { return r[0]; });
         var multiRepo = repos.length > 1;
 

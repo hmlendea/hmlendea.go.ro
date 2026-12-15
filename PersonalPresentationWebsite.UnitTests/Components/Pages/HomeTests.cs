@@ -1,12 +1,17 @@
 using System.Collections.Generic;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using AngleSharp.Dom;
 
 using Bunit;
 
 using NUnit.Framework;
 
+using NuciDAL.Repositories;
+
 using PersonalPresentationWebsite.Components.Pages;
+using PersonalPresentationWebsite.DataAccess;
 
 namespace PersonalPresentationWebsite.UnitTests.Components.Pages
 {
@@ -27,7 +32,12 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         private BunitContext testContext = null!;
 
         [SetUp]
-        public void SetUp() => testContext = new BunitContext();
+        public void SetUp()
+        {
+            testContext = new BunitContext();
+            testContext.Services.AddSingleton<IFileRepository<PortfolioItemDataObject>>(
+                new InMemoryPortfolioRepository());
+        }
 
         [TearDown]
         public void TearDown() => testContext.Dispose();
