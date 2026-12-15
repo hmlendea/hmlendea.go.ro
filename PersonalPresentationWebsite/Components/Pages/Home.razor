@@ -64,7 +64,7 @@
                 </div>
                 <!-- Masthead Subheading-->
                 <span class="skills">
-                    <p class="text-center typewrite" data-period="1500" data-type='[ ".NET Developer", "Tinkerer", "IoT enthusiast", "♥ Linux", "Gamer", "Open-source contributor", "Online privacy advocate", "Writer of bugs xD" ]'>
+                    <p class="text-center typewrite" data-period="1500" data-type="@System.Text.Json.JsonSerializer.Serialize(ProfileSettings.TypewriterPhrases)">
                         <span class="wrap"></span>
                     </p>
                 </span>
@@ -161,12 +161,16 @@
                 <!-- About Section Content-->
                 <div class="row">
                     <div class="col-lg-4 ms-auto wow animate__animated animate__slideInLeft">
-                        <p>I am a software engineer with a keen interest in Linux and open-source software.</p>
-                        <p>I'm a proactive and dedicated team player with a strong desire to take on new challenges and learn from them.</p>
+                        @foreach (string paragraph in ProfileSettings.AboutParagraphs.Take((ProfileSettings.AboutParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                     <div class="col-lg-4 me-auto wow animate__animated animate__slideInRight">
-                        <p>I also actively contribute to open-source projects and am constantly seeking ways to enhance my skills and knowledge.</p>
-                        <p>In my spare time, I enjoy indulging in my favorite pastimes, such as going to the cinema and theatre, watching TV shows, playing video games, and listening to audiobooks.</p>
+                        @foreach (string paragraph in ProfileSettings.AboutParagraphs.Skip((ProfileSettings.AboutParagraphs.Count + 1) / 2))
+                        {
+                        <p>@paragraph</p>
+                        }
                     </div>
                 </div>
             </div>

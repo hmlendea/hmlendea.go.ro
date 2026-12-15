@@ -6,6 +6,8 @@ namespace PersonalPresentationWebsite.Configuration
     {
         public static string SectionName => "funding";
 
+        public List<string> IntroParagraphs { get; set; } = [];
+
         public string PatreonUsername { get; set; } = string.Empty;
 
         public string RevolutUsername { get; set; } = string.Empty;

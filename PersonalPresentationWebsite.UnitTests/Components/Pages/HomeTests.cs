@@ -42,6 +42,18 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             "Consultant at Example Corp", "Internship at Example Corp", "Junior at Example Corp"
         ];
 
+        private static readonly string[] expectedAboutParagraphs =
+        [
+            "First about paragraph.", "Second about paragraph.", "Third about paragraph.",
+            "Fourth about paragraph."
+        ];
+
+        private static readonly string[] expectedAboutColumnTexts =
+        [
+            "First about paragraph.Second about paragraph.",
+            "Third about paragraph.Fourth about paragraph."
+        ];
+
         private static readonly string[] expectedTimelineItemClasses =
         [
             "", "timeline-inverted", ""
@@ -237,6 +249,26 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         }
 
         [Test]
+        public void GivenAProfile_WhenRenderingTheHomePage_ThenTypewriterPhrasesAndAboutParagraphsAreDisplayed()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find(".typewrite").GetAttribute("data-type"),
+                    Is.EqualTo("[\"First phrase\",\"Second phrase\"]"));
+                Assert.That(
+                    component.FindAll("#about .row > div")
+                        .Select(column => column.TextContent.Trim()),
+                    Is.EqualTo(expectedAboutColumnTexts));
+                Assert.That(
+                    component.FindAll("#about p").Select(paragraph => paragraph.TextContent.Trim()),
+                    Is.EqualTo(expectedAboutParagraphs));
+            }
+        }
+
+        [Test]
         public void GivenTimelineData_WhenRenderingTheHomePage_ThenEventsAreDisplayedInDescendingDateOrder()
         {
             IRenderedComponent<Home> component = testContext.Render<Home>();
@@ -320,6 +352,12 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 SiteUrl = "https://example.com",
                 AvatarUrl = "https://example.com/avatar.png",
                 Description = "Software engineer.",
+                TypewriterPhrases = ["First phrase", "Second phrase"],
+                AboutParagraphs =
+                [
+                    "First about paragraph.", "Second about paragraph.", "Third about paragraph.",
+                    "Fourth about paragraph."
+                ],
                 EmailAddress = "tux@example.com",
                 PhoneNumber = "@tux (Signal)",
                 PhoneUrl = "https://signal.me/#eu/example",
