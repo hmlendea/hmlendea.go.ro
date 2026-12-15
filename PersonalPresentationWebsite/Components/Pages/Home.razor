@@ -22,7 +22,7 @@
     <meta name="twitter:title" content="@ProfileSettings.Name">
     <meta name="twitter:description" content="@ProfileSettings.Description">
     <meta name="twitter:image" content="@ProfileSettings.AvatarUrl">
-    <link rel="canonical" href="https://hmlendea.go.ro/">
+    <link rel="canonical" href="@ProfileSettings.SiteUrl/">
     <link rel="sitemap" type="application/xml" href="/sitemap.xml">
     <link rel="me" href="@ProfileSettings.MastodonUrl()">
 </HeadContent>
@@ -347,7 +347,7 @@
         <div class="copyright py-4 text-center text-white">
             <div class="container">
                 <small>Copyright &copy; @ProfileSettings.Name <span id="copyright-year"></span></small>
-                <small><a href="https://github.com/@ProfileSettings.GitHubUsername/hmlendea.go.ro">(Source)</a></small>
+                <small><a href="@ProfileSettings.GitHubSourceUrl()">(Source)</a></small>
             </div>
         </div>
 

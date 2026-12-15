@@ -225,7 +225,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     Does.Contain("https://github.com/search?q=author%3Atux&type=pullrequests"));
                 Assert.That(
                     component.Find(".copyright a").GetAttribute("href"),
-                    Is.EqualTo("https://github.com/tux/hmlendea.go.ro"));
+                    Is.EqualTo("https://github.com/tux/personal-presentation-website"));
             }
         }
 
@@ -369,6 +369,7 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 SteamProfileId = "76561190000000000",
                 NexusModsUsername = "TuxFan",
                 GitHubUsername = "tux",
+                GitHubSourceRepository = "personal-presentation-website",
                 DeviantArtUsername = "tuxart"
             };
     }

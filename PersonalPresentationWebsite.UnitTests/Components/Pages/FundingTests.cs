@@ -302,6 +302,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         private static ProfileSettings SampleProfile()
             => new()
             {
+                Name = "Tux the Penguin",
+                SiteUrl = "https://example.com",
                 GitHubUsername = "tux",
                 DeviantArtUsername = "tuxart",
                 SteamProfileId = "76561190000000000",

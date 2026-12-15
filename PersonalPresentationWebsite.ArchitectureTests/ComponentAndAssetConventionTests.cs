@@ -187,7 +187,9 @@ namespace PersonalPresentationWebsite.ArchitectureTests
                 {
                     string href = match.Groups["href"].Value;
 
-                    if (!href.StartsWith("https://", StringComparison.Ordinal))
+                    bool isConfiguredSiteUrl = href.StartsWith("@ProfileSettings.SiteUrl", StringComparison.Ordinal);
+
+                    if (!href.StartsWith("https://", StringComparison.Ordinal) && !isConfiguredSiteUrl)
                     {
                         violations.Add($"{Relative(file)}: canonical link '{href}' must be an absolute HTTPS URL.");
                     }

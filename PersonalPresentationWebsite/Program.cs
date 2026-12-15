@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 
 using Microsoft.AspNetCore.Builder;
@@ -6,10 +8,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+using NuciDAL.Repositories;
 using NuciWeb.HTTP;
 
 using PersonalPresentationWebsite.Components;
 using PersonalPresentationWebsite.Configuration;
+using PersonalPresentationWebsite.DataAccess;
 using PersonalPresentationWebsite.Endpoints;
 
 namespace PersonalPresentationWebsite
@@ -96,7 +100,15 @@ namespace PersonalPresentationWebsite
             app.UseAntiforgery();
             app.UseOutputCache();
 
-            app.MapGitHubEndpoints();
+            ProfileSettings profileSettings =
+                app.Services.GetRequiredService<ProfileSettings>();
+            IFileRepository<PortfolioItemDataObject> portfolioRepository =
+                app.Services.GetRequiredService<IFileRepository<PortfolioItemDataObject>>();
+            IEnumerable<string> gitHubRepositories = portfolioRepository.GetAll()
+                .SelectMany(portfolioItem => portfolioItem.GithubRepositories)
+                .Select(repository => $"repos/{repository.Repository}");
+
+            app.MapGitHubEndpoints(profileSettings, gitHubRepositories);
             app.MapStaticAssets();
             app.MapRazorComponents<App>();
         }
