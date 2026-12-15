@@ -6,13 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-using NuciDAL.DependencyInjection;
-
 using NuciWeb.HTTP;
 
 using PersonalPresentationWebsite.Components;
 using PersonalPresentationWebsite.Configuration;
-using PersonalPresentationWebsite.DataAccess;
 using PersonalPresentationWebsite.Endpoints;
 
 namespace PersonalPresentationWebsite
@@ -39,17 +36,7 @@ namespace PersonalPresentationWebsite
                 );
             }
 
-            DataStoreSettings dataStoreSettings = new();
-            builder.Configuration
-                .GetSection(DataStoreSettings.SectionName)
-                .Bind(dataStoreSettings);
-
-            string portfolioPath = dataStoreSettings.ResolvePortfolioPath(
-                builder.Environment.ContentRootPath);
-            string skillsPath = dataStoreSettings.ResolveSkillsPath(
-                builder.Environment.ContentRootPath);
-
-            RegisterServices(builder, cacheDurationInMinutes, portfolioPath, skillsPath);
+            RegisterServices(builder, cacheDurationInMinutes);
 
             WebApplication app = builder.Build();
 
@@ -60,12 +47,13 @@ namespace PersonalPresentationWebsite
 
         private static void RegisterServices(
             WebApplicationBuilder builder,
-            int cacheDurationInMinutes,
-            string portfolioPath,
-            string skillsPath)
+            int cacheDurationInMinutes)
         {
-            builder.Services.AddJsonRepository<PortfolioItemDataObject>(() => portfolioPath);
-            builder.Services.AddJsonRepository<SkillCategoryDataObject>(() => skillsPath);
+            IConfiguration configuration = builder.Configuration;
+            string contentRootPath = builder.Environment.ContentRootPath;
+            builder.Services
+                .AddSingletonConfigurations(configuration)
+                .AddSingletonDataStores(contentRootPath);
             builder.Services.AddRazorComponents();
             builder.Services.AddOutputCache(options => options.AddPolicy(
                 GitHubEndpoints.CachePolicyName,

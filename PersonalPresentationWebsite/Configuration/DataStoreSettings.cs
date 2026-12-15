@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-
 namespace PersonalPresentationWebsite.Configuration
 {
     public sealed class DataStoreSettings
@@ -11,30 +8,6 @@ namespace PersonalPresentationWebsite.Configuration
 
         public string SkillsPath { get; set; } = string.Empty;
 
-        public string ResolvePortfolioPath(string contentRootPath)
-            => ResolvePath(PortfolioPath, nameof(PortfolioPath), contentRootPath);
-
-        public string ResolveSkillsPath(string contentRootPath)
-            => ResolvePath(SkillsPath, nameof(SkillsPath), contentRootPath);
-
-        private string ResolvePath(
-            string path,
-            string propertyName,
-            string contentRootPath)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                throw new ArgumentException(
-                    "A data store path must be configured.",
-                    $"{SectionName}:{propertyName}");
-            }
-
-            if (Path.IsPathFullyQualified(path))
-            {
-                return Path.GetFullPath(path);
-            }
-
-            return Path.GetFullPath(Path.Combine(contentRootPath, path));
-        }
+        public string TimelinePath { get; set; } = string.Empty;
     }
 }
