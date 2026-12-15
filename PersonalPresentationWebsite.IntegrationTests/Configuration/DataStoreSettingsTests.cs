@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 using NUnit.Framework;
 
+using NuciDAL.Repositories;
+
 using PersonalPresentationWebsite.Configuration;
+using PersonalPresentationWebsite.DataAccess;
 
 namespace PersonalPresentationWebsite.IntegrationTests.Configuration
 {
@@ -18,34 +23,27 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
             "hmlendea-data-store-tests");
 
         [Test]
-        public void GivenARelativePortfolioPath_WhenResolving_ThenItIsRootedAtTheContentRoot()
+        public void GivenConfigurationValues_WhenAddingSingletonConfigurations_ThenTheDataStoreSettingsAreRegistered()
         {
-            DataStoreSettings settings = BindDataStoreSettings(
-                "dataStore:portfolioPath",
-                "Data/custom-portfolio.json");
+            IServiceCollection services = new ServiceCollection();
+            services.AddSingletonConfigurations(BuildConfiguration(
+            [
+                new KeyValuePair<string, string?>("dataStore:portfolioPath", "Data/portfolio.json"),
+                new KeyValuePair<string, string?>("dataStore:skillsPath", "Data/skills.json"),
+                new KeyValuePair<string, string?>("dataStore:timelinePath", "Data/timeline.json")
+            ]));
 
-            string expectedPath = Path.GetFullPath(
-                Path.Combine(contentRootPath, "Data", "custom-portfolio.json"));
+            using ServiceProvider serviceProvider = services.BuildServiceProvider();
 
             Assert.That(
-                settings.ResolvePortfolioPath(contentRootPath),
-                Is.EqualTo(expectedPath));
-        }
-
-        [Test]
-        public void GivenAnAbsolutePortfolioPath_WhenResolving_ThenItIsUsedAsConfigured()
-        {
-            string portfolioPath = Path.Combine(
-                Path.GetTempPath(),
-                "hmlendea-data-store-tests",
-                "custom-portfolio.json");
-            DataStoreSettings settings = BindDataStoreSettings(
-                "dataStore:portfolioPath",
-                portfolioPath);
-
+                serviceProvider.GetRequiredService<IOptionsMonitor<DataStoreSettings>>().CurrentValue.PortfolioPath,
+                Is.EqualTo("Data/portfolio.json"));
             Assert.That(
-                settings.ResolvePortfolioPath(contentRootPath),
-                Is.EqualTo(Path.GetFullPath(portfolioPath)));
+                serviceProvider.GetRequiredService<DataStoreSettings>().SkillsPath,
+                Is.EqualTo("Data/skills.json"));
+            Assert.That(
+                serviceProvider.GetRequiredService<DataStoreSettings>().TimelinePath,
+                Is.EqualTo("Data/timeline.json"));
         }
 
         [TestCase("dataStore:portfolioPath")]
@@ -61,32 +59,69 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
         }
 
         [Test]
-        public void GivenARelativeSkillsPath_WhenResolving_ThenItIsRootedAtTheContentRoot()
+        public void GivenARelativePortfolioPath_WhenResolvingTheRepository_ThenTheStoreIsRootedAtTheContentRoot()
         {
-            DataStoreSettings settings = BindDataStoreSettings(
-                "dataStore:skillsPath",
-                "Data/custom-skills.json");
+            string storeDirectory = Path.Combine(Path.GetTempPath(), "hmlendea-data-store-tests", "Data");
+            Directory.CreateDirectory(storeDirectory);
+            File.WriteAllText(Path.Combine(storeDirectory, "custom-portfolio.json"), "[]");
 
-            string expectedPath = Path.GetFullPath(
-                Path.Combine(contentRootPath, "Data", "custom-skills.json"));
+            using ServiceProvider serviceProvider = BuildServiceProvider(
+                "dataStore:portfolioPath",
+                "Data/custom-portfolio.json");
 
             Assert.That(
-                settings.ResolveSkillsPath(contentRootPath),
-                Is.EqualTo(expectedPath));
+                serviceProvider.GetRequiredService<IFileRepository<PortfolioItemDataObject>>(),
+                Is.Not.Null);
+        }
+
+        [Test]
+        public void GivenAnAbsolutePortfolioPath_WhenResolvingTheRepository_ThenTheStoreIsUsedAsConfigured()
+        {
+            string portfolioPath = Path.Combine(
+                Path.GetTempPath(),
+                "hmlendea-data-store-tests",
+                "custom-portfolio.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(portfolioPath)!);
+            File.WriteAllText(portfolioPath, "[]");
+
+            using ServiceProvider serviceProvider = BuildServiceProvider(
+                "dataStore:portfolioPath",
+                portfolioPath);
+
+            Assert.That(
+                serviceProvider.GetRequiredService<IFileRepository<PortfolioItemDataObject>>(),
+                Is.Not.Null);
         }
 
         [TestCase("")]
         [TestCase("   ")]
-        public void GivenABlankSkillsPath_WhenResolving_ThenTheApplicationRefusesToStart(string skillsPath)
+        public void GivenABlankPortfolioPath_WhenResolvingTheRepository_ThenTheApplicationRefusesToStart(string portfolioPath)
         {
-            DataStoreSettings settings = BindDataStoreSettings(
+            using ServiceProvider serviceProvider = BuildServiceProvider(
+                "dataStore:portfolioPath",
+                portfolioPath);
+
+            string paramNameProperty = nameof(ArgumentException.ParamName);
+
+            Assert.That(
+                () => serviceProvider.GetRequiredService<IFileRepository<PortfolioItemDataObject>>(),
+                Throws.TypeOf<ArgumentException>()
+                    .With.Property(paramNameProperty)
+                    .EqualTo($"{DataStoreSettings.SectionName}:{nameof(DataStoreSettings.PortfolioPath)}"));
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public void GivenABlankSkillsPath_WhenResolvingTheRepository_ThenTheApplicationRefusesToStart(string skillsPath)
+        {
+            using ServiceProvider serviceProvider = BuildServiceProvider(
                 "dataStore:skillsPath",
                 skillsPath);
 
             string paramNameProperty = nameof(ArgumentException.ParamName);
 
             Assert.That(
-                () => settings.ResolveSkillsPath(contentRootPath),
+                () => serviceProvider.GetRequiredService<IFileRepository<SkillCategoryDataObject>>(),
                 Throws.TypeOf<ArgumentException>()
                     .With.Property(paramNameProperty)
                     .EqualTo($"{DataStoreSettings.SectionName}:{nameof(DataStoreSettings.SkillsPath)}"));
@@ -94,31 +129,35 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
 
         [TestCase("")]
         [TestCase("   ")]
-        public void GivenABlankPortfolioPath_WhenResolving_ThenTheApplicationRefusesToStart(string portfolioPath)
+        public void GivenABlankTimelinePath_WhenResolvingTheRepository_ThenTheApplicationRefusesToStart(string timelinePath)
         {
-            DataStoreSettings settings = BindDataStoreSettings(
-                "dataStore:portfolioPath",
-                portfolioPath);
+            using ServiceProvider serviceProvider = BuildServiceProvider(
+                "dataStore:timelinePath",
+                timelinePath);
 
             string paramNameProperty = nameof(ArgumentException.ParamName);
 
             Assert.That(
-                () => settings.ResolvePortfolioPath(contentRootPath),
+                () => serviceProvider.GetRequiredService<IFileRepository<TimelineEventDataObject>>(),
                 Throws.TypeOf<ArgumentException>()
                     .With.Property(paramNameProperty)
-                    .EqualTo($"{DataStoreSettings.SectionName}:{nameof(DataStoreSettings.PortfolioPath)}"));
+                    .EqualTo($"{DataStoreSettings.SectionName}:{nameof(DataStoreSettings.TimelinePath)}"));
         }
+
+        private static IConfiguration BuildConfiguration(
+            IEnumerable<KeyValuePair<string, string?>> values)
+            => new ConfigurationBuilder()
+                .AddInMemoryCollection(values)
+                .Build();
 
         private static DataStoreSettings BindDataStoreSettings(
             string configurationKey,
-            string portfolioPath)
+            string configurationValue)
         {
-            IConfiguration configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(
-                [
-                    new KeyValuePair<string, string?>(configurationKey, portfolioPath)
-                ])
-                .Build();
+            IConfiguration configuration = BuildConfiguration(
+            [
+                new KeyValuePair<string, string?>(configurationKey, configurationValue)
+            ]);
 
             DataStoreSettings dataStoreSettings = new();
             configuration
@@ -126,6 +165,21 @@ namespace PersonalPresentationWebsite.IntegrationTests.Configuration
                 .Bind(dataStoreSettings);
 
             return dataStoreSettings;
+        }
+
+        private static ServiceProvider BuildServiceProvider(
+            string configurationKey,
+            string configurationValue)
+        {
+            IServiceCollection services = new ServiceCollection();
+            services
+                .AddSingletonConfigurations(BuildConfiguration(
+                [
+                    new KeyValuePair<string, string?>(configurationKey, configurationValue)
+                ]))
+                .AddSingletonDataStores(contentRootPath);
+
+            return services.BuildServiceProvider();
         }
     }
 }

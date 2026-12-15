@@ -120,6 +120,7 @@ The subsequent settings are recognised:
 |---------|-----|------|---------|----------|-------------|
 | `dataStore` | `portfolioPath` | `string` | `Data/portfolio.json` | Yes | Path of the JSON data store holding the portfolio items. A relative path is resolved against the content root; an absolute path is used as configured. |
 | `dataStore` | `skillsPath` | `string` | `Data/skills.json` | Yes | Path of the JSON data store holding the skills values. A relative path is resolved against the content root; an absolute path is used as configured. Skill names, icons, and category titles are predefined in code; the JSON supplies only each skill's description and level. A skill whose value is `null` or whose key is missing is omitted from the interface, and a category with no remaining skills is omitted as well. |
+| `dataStore` | `timelinePath` | `string` | `Data/timeline.json` | Yes | Path of the JSON data store holding the timeline events. A relative path is resolved against the content root; an absolute path is used as configured. Each event supplies its title, date, description, and type. The date must be in `YYYY-MM-DD` format; a date of 1 January is displayed as the year alone. Events are displayed in descending date order (most recent first), alternating sides, keeping their file order among events sharing a date. The type selects a predefined badge and icon combination: `work`, `education`, `certification`, and `award`; an unknown type falls back to the `education` combination, and a date that is not in `YYYY-MM-DD` format causes the application to throw `FormatException` while rendering. |
 | `profile` | `name` | `string` | `""` | No | Display name shown in the page title, navigation brand, masthead heading, meta author tags, and copyright line. |
 | `profile` | `siteUrl` | `string` | `""` | No | Base URL of the site, without a trailing slash; used for the Open Graph and Twitter URL tags. |
 | `profile` | `avatarUrl` | `string` | `""` | No | Avatar image shown in the masthead, used as the favicon, and referenced by the Open Graph and Twitter image tags. |
@@ -164,7 +165,7 @@ Configuration is resolved through the standard ASP.NET Core providers. From high
 
 ### Reload Behaviour
 
-`dataStore:portfolioPath`, `dataStore:skillsPath`, `gitHub:cacheDurationInMinutes`, the `profile` values, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
+`dataStore:portfolioPath`, `dataStore:skillsPath`, `dataStore:timelinePath`, `gitHub:cacheDurationInMinutes`, the `profile` values, and the `funding` identifiers are read once while starting, so a change requires restarting the application. The cache duration additionally determines the expiry of the output cache.
 
 ### Profiles and Scopes
 
@@ -187,7 +188,7 @@ Outside the development environment the application registers the exception hand
 
 A value below `30` for `gitHub:cacheDurationInMinutes` causes the application to throw `ArgumentOutOfRangeException` while starting, so the process refuses to run until the value is corrected.
 
-An empty or blank `dataStore:portfolioPath` or `dataStore:skillsPath` causes the application to throw `ArgumentException` while starting, so the process refuses to run until the path is corrected.
+An empty or blank `dataStore:portfolioPath`, `dataStore:skillsPath`, or `dataStore:timelinePath` causes the application to throw `ArgumentException` while starting, so the process refuses to run until the path is corrected.
 
 A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A contact row is likewise rendered only when its value is present, so clearing or omitting `profile:emailAddress`, `profile:phoneNumber`, or `profile:locationLabel` removes that row from the contact section. A social or work link is likewise rendered only when its identifier is present, so clearing or omitting a `profile` social identifier removes that link from the footer. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
 

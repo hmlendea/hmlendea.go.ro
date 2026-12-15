@@ -37,6 +37,21 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             "https://steamcommunity.com/profiles/76561190000000000/myworkshopfiles"
         ];
 
+        private static readonly string[] expectedTimelineTitles =
+        [
+            "Consultant at Example Corp", "Internship at Example Corp", "Junior at Example Corp"
+        ];
+
+        private static readonly string[] expectedTimelineItemClasses =
+        [
+            "", "timeline-inverted", ""
+        ];
+
+        private static readonly string[] expectedTimelineBadgeClasses =
+        [
+            "timeline-badge warning", "timeline-badge info", "timeline-badge success"
+        ];
+
         private BunitContext testContext = null!;
 
         [SetUp]
@@ -47,6 +62,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 new InMemoryPortfolioRepository());
             testContext.Services.AddSingleton<IFileRepository<SkillCategoryDataObject>>(
                 new InMemorySkillsRepository(SampleSkillsData()));
+            testContext.Services.AddSingleton<IFileRepository<TimelineEventDataObject>>(
+                new InMemoryTimelineRepository(SampleTimelineEvents()));
             testContext.Services.AddSingleton(SampleProfile());
         }
 
@@ -218,6 +235,62 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                 }
             }
         }
+
+        [Test]
+        public void GivenTimelineData_WhenRenderingTheHomePage_ThenEventsAreDisplayedInDescendingDateOrder()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(component.FindAll("#timeline .timeline > li"), Has.Count.EqualTo(3));
+                Assert.That(
+                    component.FindAll(".timeline-title")
+                        .Select(headingElement => headingElement.TextContent.Trim()),
+                    Is.EqualTo(expectedTimelineTitles));
+                Assert.That(
+                    component.FindAll("#timeline .timeline > li")
+                        .Select(listItemElement => listItemElement.GetAttribute("class")),
+                    Is.EqualTo(expectedTimelineItemClasses));
+                Assert.That(
+                    component.FindAll(".timeline-badge")
+                        .Select(badgeElement => badgeElement.GetAttribute("class")),
+                    Is.EqualTo(expectedTimelineBadgeClasses));
+                Assert.That(
+                    component.Find("#timeline").TextContent,
+                    Does.Contain("5 May, 2016")
+                        .And.Contain("First role description."));
+            }
+        }
+
+        private static IEnumerable<TimelineEventDataObject> SampleTimelineEvents()
+            =>
+            [
+                new TimelineEventDataObject
+                {
+                    Id = "senior",
+                    Title = "Consultant at Example Corp",
+                    Date = "2025-01-01",
+                    Description = "Latest description.",
+                    Type = "award"
+                },
+                new TimelineEventDataObject
+                {
+                    Id = "internship",
+                    Title = "Internship at Example Corp",
+                    Date = "2016-05-05",
+                    Description = "First role description.",
+                    Type = "work"
+                },
+                new TimelineEventDataObject
+                {
+                    Id = "junior",
+                    Title = "Junior at Example Corp",
+                    Date = "2014-01-01",
+                    Description = "Middle description.",
+                    Type = "certification"
+                }
+            ];
 
         private static SkillCategoryDataObject SampleSkillsData()
             => new()
