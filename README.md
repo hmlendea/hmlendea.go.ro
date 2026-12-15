@@ -1,6 +1,6 @@
-[![Latest Release](https://img.shields.io/github/v/release/hmlendea/hmlendea.go.ro)](https://github.com/hmlendea/hmlendea.go.ro/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/hmlendea/personal-presentation-website)](https://github.com/hmlendea/personal-presentation-website/releases/latest)
 [![Website](https://img.shields.io/badge/Website-Visit-blue)](https://hmlendea.go.ro)
-[![License](https://img.shields.io/github/license/hmlendea/hmlendea.go.ro)](https://github.com/hmlendea/hmlendea.go.ro/blob/master/LICENSE)
+[![License](https://img.shields.io/github/license/hmlendea/personal-presentation-website)](https://github.com/hmlendea/personal-presentation-website/blob/master/LICENSE)
 
 # Personal Presentation Website
 
@@ -93,11 +93,11 @@ The user interface is fed by JSON endpoints that proxy the GitHub API:
 
 ## 📦 Installation
 
-[![Obtain it from GitHub](https://raw.githubusercontent.com/hmlendea/readme-assets/master/badges/stores/github.png)](https://github.com/hmlendea/hmlendea.go.ro/releases)
+[![Obtain it from GitHub](https://raw.githubusercontent.com/hmlendea/readme-assets/master/badges/stores/github.png)](https://github.com/hmlendea/personal-presentation-website/releases)
 
 ### Manual Installation
 
-Download the archive that matches the target platform from [GitHub Releases](https://github.com/hmlendea/hmlendea.go.ro/releases), extract it, and launch the `PersonalPresentationWebsite` executable (`.exe` on Windows).
+Download the archive that matches the target platform from [GitHub Releases](https://github.com/hmlendea/personal-presentation-website/releases), extract it, and launch the `PersonalPresentationWebsite` executable (`.exe` on Windows).
 
 The archives are self-contained builds, so no separate .NET runtime installation is required, and the application reports the URL it listens on once it has started.
 
@@ -226,8 +226,8 @@ The public GitHub figures shown in the interface are retrieved server-side and h
 ### Setup
 
 ```bash
-git clone https://github.com/hmlendea/hmlendea.go.ro.git
-cd hmlendea.go.ro
+git clone https://github.com/hmlendea/personal-presentation-website.git
+cd personal-presentation-website
 dotnet restore PersonalPresentationWebsite/PersonalPresentationWebsite.csproj
 ```
 
@@ -352,7 +352,7 @@ When doing so, please:
 - Submit focused pull requests that conform to the existing code style
 - Maintain your branch synchronised with `master`
 - Revise the documentation when functionality changes
-- Raise a new [issue](https://github.com/hmlendea/hmlendea.go.ro/issues) for problems or suggestions
+- Raise a new [issue](https://github.com/hmlendea/personal-presentation-website/issues) for problems or suggestions
 
 ## 🙏 Acknowledgements
 
@@ -365,11 +365,11 @@ When doing so, please:
 
 ## 💬 Support
 
-For support, please [open an issue](https://github.com/hmlendea/hmlendea.go.ro/issues).
+For support, please [open an issue](https://github.com/hmlendea/personal-presentation-website/issues).
 
 ## 💝 Project Engagement
 
-Discovered a problem with Personal Presentation Website or have a suggestion for it? [Open an issue](https://github.com/hmlendea/hmlendea.go.ro/issues)!
+Discovered a problem with Personal Presentation Website or have a suggestion for it? [Open an issue](https://github.com/hmlendea/personal-presentation-website/issues)!
 
 If you find this project useful, consider starring ⭐️ it on GitHub!
 
