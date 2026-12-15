@@ -162,6 +162,28 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         }
 
         [Test]
+        public void GivenAProfile_WhenRenderingTheFundingPage_ThenTheWorkLinksAreDerivedFromTheIdentifiers()
+        {
+            IRenderedComponent<Funding> component = RenderFunding(ConfiguredFundingSettings());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    component.Find("a[href='https://github.com/tux']"),
+                    Is.Not.Null);
+                Assert.That(
+                    component.Find("a[href='https://tuxart.deviantart.com']"),
+                    Is.Not.Null);
+                Assert.That(
+                    component.Find("a[href='https://steamcommunity.com/profiles/76561190000000000/myworkshopfiles']"),
+                    Is.Not.Null);
+                Assert.That(
+                    component.Find("a[href='https://next.nexusmods.com/profile/TuxFan/mods?sortBy=downloads']"),
+                    Is.Not.Null);
+            }
+        }
+
+        [Test]
         public void GivenTheFundingPage_WhenRendering_ThenEveryDerivedChannelIsListed()
         {
             IRenderedComponent<Funding> component = RenderFunding(ConfiguredFundingSettings());
@@ -238,8 +260,18 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
         private IRenderedComponent<Funding> RenderFunding(FundingSettings fundingSettings)
         {
             testContext.Services.AddSingleton(fundingSettings);
+            testContext.Services.AddSingleton(SampleProfile());
 
             return testContext.Render<Funding>();
         }
+
+        private static ProfileSettings SampleProfile()
+            => new()
+            {
+                GitHubUsername = "tux",
+                DeviantArtUsername = "tuxart",
+                SteamProfileId = "76561190000000000",
+                NexusModsUsername = "TuxFan"
+            };
     }
 }

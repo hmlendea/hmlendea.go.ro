@@ -111,7 +111,7 @@ After the application has started, the console reports the addresses it is liste
 
 | File | Scope | Purpose |
 |------|-------|---------|
-| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the data store path, the profile identity and contact details, the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
+| `PersonalPresentationWebsite/appsettings.json` | Application | Defines the data store path, the profile identity, contact details, and social identifiers, the GitHub cache duration, the funding identifiers, the log levels, and the accepted host headers. |
 
 ### Settings
 
@@ -125,11 +125,17 @@ The subsequent settings are recognised:
 | `profile` | `avatarUrl` | `string` | `""` | No | Avatar image shown in the masthead, used as the favicon, and referenced by the Open Graph and Twitter image tags. |
 | `profile` | `description` | `string` | `""` | No | Short professional description used for the Open Graph and Twitter description tags. |
 | `profile` | `emailAddress` | `string` | `""` | No | Contact e-mail address; the e-mail contact row is skipped when empty. The link address is derived from it. |
-| `profile` | `phoneLabel` | `string` | `""` | No | Phone contact label, for example a Signal handle; the phone contact row is skipped when empty. |
+| `profile` | `phoneNumber` | `string` | `""` | No | Phone contact value, for example a Signal handle; the phone contact row is skipped when empty. |
 | `profile` | `phoneUrl` | `string` | `""` | No | Phone contact link address, for example a Signal profile URL. |
 | `profile` | `locationLabel` | `string` | `""` | No | Location contact label; the location contact row is skipped when empty. |
 | `profile` | `locationUrl` | `string` | `""` | No | Location contact link address, for example a maps URL. |
-| `profile` | `mastodonProfileUrl` | `string` | `""` | No | Mastodon profile URL, used for the identity link tag and the footer social link. |
+| `profile` | `mastodonHandle` | `string` | `""` | No | Mastodon handle in the form `@username@instance`; the profile address is derived from it for the identity link tag and the footer social link, and the link is skipped when empty or malformed. |
+| `profile` | `pixelfedHandle` | `string` | `""` | No | Pixelfed handle in the form `@username@instance`; the footer social link is derived from it and skipped when empty or malformed. |
+| `profile` | `linkedInUsername` | `string` | `""` | No | LinkedIn public-profile identifier; the footer social link is derived from it and skipped when empty. |
+| `profile` | `steamProfileId` | `string` | `""` | No | Steam numeric profile identifier used for both the footer social link and the footer and funding-page workshop links; the links are derived from it and skipped when empty. |
+| `profile` | `nexusModsUsername` | `string` | `""` | No | Nexus Mods profile name used for the footer work link and the funding-page navigation link; the links are derived from it and skipped when empty. |
+| `profile` | `gitHubUsername` | `string` | `""` | No | GitHub account name; the footer work link, the impact-stat links, the source link, and the funding-page navigation link are derived from it. |
+| `profile` | `deviantArtUsername` | `string` | `""` | No | DeviantArt account name; the footer work link and the funding-page navigation link are derived from it and skipped when empty. |
 | `gitHub` | `cacheDurationInMinutes` | `integer` | `30` | No | Number of minutes for which GitHub API responses are cached. |
 | `funding` | `patreonUsername` | `string` | `""` | No | Patreon account name; the channel is skipped when empty. |
 | `funding` | `revolutUsername` | `string` | `""` | No | Revolut account name; the channel is skipped when empty. |
@@ -183,7 +189,7 @@ A value below `30` for `gitHub:cacheDurationInMinutes` causes the application to
 
 An empty or blank `dataStore:portfolioPath` or `dataStore:skillsPath` causes the application to throw `ArgumentException` while starting, so the process refuses to run until the path is corrected.
 
-A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A contact row is likewise rendered only when its value is present, so clearing or omitting `profile:emailAddress`, `profile:phoneLabel`, or `profile:locationLabel` removes that row from the contact section. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
+A funding channel is rendered only when its identifier is present, so clearing or omitting an identifier removes that channel from the page. A contact row is likewise rendered only when its value is present, so clearing or omitting `profile:emailAddress`, `profile:phoneNumber`, or `profile:locationLabel` removes that row from the contact section. A social or work link is likewise rendered only when its identifier is present, so clearing or omitting a `profile` social identifier removes that link from the footer. A bank transfer channel is likewise rendered only when its `Iban` is present, so additional banks can be added without displaying incomplete accounts.
 
 ## 🧩 Compatibility
 
