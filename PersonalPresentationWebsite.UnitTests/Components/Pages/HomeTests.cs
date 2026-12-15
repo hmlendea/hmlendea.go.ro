@@ -77,6 +77,8 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
             testContext.Services.AddSingleton<IFileRepository<TimelineEventDataObject>>(
                 new InMemoryTimelineRepository(SampleTimelineEvents()));
             testContext.Services.AddSingleton(SampleProfile());
+            testContext.Services.AddSingleton(
+                new GitHubSettings { RegistrationDate = "2020-01-15" });
         }
 
         [TearDown]
@@ -108,6 +110,16 @@ namespace PersonalPresentationWebsite.UnitTests.Components.Pages
                     component.Find($"#mainNav .nav-link[href='{sectionIdentifier}']"),
                     Is.Not.Null);
             }
+        }
+
+        [Test]
+        public void GivenTheHomePage_WhenRendering_ThenTheImpactCaptionUsesTheRegistrationDate()
+        {
+            IRenderedComponent<Home> component = testContext.Render<Home>();
+
+            Assert.That(
+                component.Find(".impact-caption").TextContent.Trim(),
+                Is.EqualTo("Since January 2020"));
         }
 
         [Test]

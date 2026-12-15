@@ -76,6 +76,12 @@ namespace PersonalPresentationWebsite
                 .Bind(profileSettings);
             builder.Services.AddSingleton(profileSettings);
 
+            GitHubSettings gitHubSettings = new();
+            builder.Configuration
+                .GetSection(GitHubSettings.SectionName)
+                .Bind(gitHubSettings);
+            builder.Services.AddSingleton(gitHubSettings);
+
             builder.Services.AddSingleton<HttpClient>(services =>
             {
                 HttpClient client = HttpClientCreator.Create();
