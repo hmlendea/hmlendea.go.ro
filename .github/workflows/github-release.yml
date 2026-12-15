@@ -1,0 +1,145 @@
+name: GitHub Release
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+env:
+  APPLICATION_NAME: personal-presentation-website
+  BINARY_FILE_LABEL: PersonalPresentationWebsite
+  MAIN_PROJECT_DIRECTORY: PersonalPresentationWebsite
+  MAIN_PROJECT_FILE: PersonalPresentationWebsite/PersonalPresentationWebsite.csproj
+
+jobs:
+  release:
+    name: Build and publish (${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-arm, linux-arm64, linux-x64, osx-arm64, osx-x64, win-arm64, win-x64]
+
+    steps:
+    - name: Check out the repository
+      uses: actions/checkout@v7
+
+    - name: Determine the .NET version
+      id: dotnet
+      run: |
+        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' "${MAIN_PROJECT_FILE}" | head -n 1)"
+
+        if [[ -z "${TARGET_FRAMEWORK}" ]]; then
+          echo 'ERROR: Could not determine the target framework from '"${MAIN_PROJECT_FILE}"'.' >&2
+          exit 1
+        fi
+
+        DOTNET_VERSION="${TARGET_FRAMEWORK#net}"
+        echo "version=${DOTNET_VERSION}" >> "$GITHUB_OUTPUT"
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ steps.dotnet.outputs.version }}.x
+
+    - name: Validate and extract the release version
+      id: version
+      env:
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+      run: |
+        VERSION="${RELEASE_TAG#v}"
+
+        if [[ -z "${VERSION}" ]]; then
+          echo 'ERROR: Please specify a version.' >&2
+          exit 1
+        fi
+
+        if [[ ! "${VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+          echo 'ERROR: The version must be a semantic version, such as 1.2.3 or 1.2.3-beta.1.' >&2
+          exit 1
+        fi
+
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        echo "assembly_version=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.0" >> "$GITHUB_OUTPUT"
+
+    - name: Publish the release artefact
+      env:
+        ASSEMBLY_VERSION: ${{ steps.version.outputs.assembly_version }}
+        RUNTIME_IDENTIFIER: ${{ matrix.rid }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        BINARY_RELEASE_DIRECTORY="${MAIN_PROJECT_DIRECTORY}/bin/Release"
+        PUBLISH_DIRECTORY="${BINARY_RELEASE_DIRECTORY}/.publish-script-output"
+        OUTPUT_DIRECTORY="${PUBLISH_DIRECTORY}/${RUNTIME_IDENTIFIER}"
+
+        dotnet publish "${MAIN_PROJECT_FILE}" \
+          --configuration Release \
+          --runtime "${RUNTIME_IDENTIFIER}" \
+          --output "${OUTPUT_DIRECTORY}" \
+          --self-contained true \
+          /p:Version="${VERSION}" \
+          /p:AssemblyVersion="${ASSEMBLY_VERSION}" \
+          /p:FileVersion="${ASSEMBLY_VERSION}" \
+          /p:InformationalVersion="${VERSION}" \
+          /p:IncludeNativeLibrariesForSelfExtract=true \
+          /p:DebugType=None \
+          /p:DebugSymbols=false \
+          /p:LinkDuringPublish=true
+
+        DATA_DIRECTORY="${OUTPUT_DIRECTORY}/Data"
+        SOURCE_DATA_DIRECTORY="${MAIN_PROJECT_DIRECTORY}/Data"
+
+        if [[ -d "${DATA_DIRECTORY}" ]]; then
+          while IFS= read -r -d '' DATA_FILE; do
+            SOURCE_FILE="${SOURCE_DATA_DIRECTORY}/${DATA_FILE##*/}"
+
+            if git check-ignore -q "${SOURCE_FILE}" 2>/dev/null; then
+              printf 'Removing gitignored data file "%s".\n' "${DATA_FILE}"
+              rm "${DATA_FILE}"
+            fi
+          done < <(find "${DATA_DIRECTORY}" -maxdepth 1 \( -name '*.json' -o -name '*.xml' \) -print0)
+        fi
+
+    - name: Package the release artefact
+      id: package
+      env:
+        RUNTIME_IDENTIFIER: ${{ matrix.rid }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        shopt -s nullglob
+
+        BINARY_RELEASE_DIRECTORY="${PWD}/${MAIN_PROJECT_DIRECTORY}/bin/Release"
+        PUBLISH_DIRECTORY="${BINARY_RELEASE_DIRECTORY}/.publish-script-output"
+        OUTPUT_DIRECTORY="${PUBLISH_DIRECTORY}/${RUNTIME_IDENTIFIER}"
+
+        OUTPUT_FILES=("${OUTPUT_DIRECTORY}"/*)
+
+        if (( ${#OUTPUT_FILES[@]} == 1 )); then
+          BINARY_FILE="${OUTPUT_FILES[0]}"
+          BINARY_FILE_NAME="${BINARY_FILE##*/}"
+          OUTPUT_FILE_NAME="${BINARY_FILE_NAME//${BINARY_FILE_LABEL}/${APPLICATION_NAME}_${VERSION}_${RUNTIME_IDENTIFIER}}"
+          OUTPUT_FILE="${BINARY_RELEASE_DIRECTORY}/${OUTPUT_FILE_NAME}"
+
+          printf 'Copying "%s" to "%s".\n' "${BINARY_FILE_NAME}" "${OUTPUT_FILE}"
+          cp "${BINARY_FILE}" "${OUTPUT_FILE}"
+        else
+          OUTPUT_FILE="${BINARY_RELEASE_DIRECTORY}/${APPLICATION_NAME}_${VERSION}_${RUNTIME_IDENTIFIER}.zip"
+
+          printf 'Packaging "%s" as "%s".\n' "${OUTPUT_DIRECTORY}" "${OUTPUT_FILE}"
+
+          (
+            cd "${OUTPUT_DIRECTORY}"
+            zip -q -9 -r "${OUTPUT_FILE}" .
+          )
+        fi
+
+        echo "file=${OUTPUT_FILE}" >> "$GITHUB_OUTPUT"
+
+    - name: Publish the release assets
+      uses: softprops/action-gh-release@v2
+      with:
+        files: ${{ steps.package.outputs.file }}
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

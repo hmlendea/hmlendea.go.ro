@@ -1,5 +1,6 @@
 [![Latest Release](https://img.shields.io/github/v/release/hmlendea/personal-presentation-website)](https://github.com/hmlendea/personal-presentation-website/releases/latest)
 [![Website](https://img.shields.io/badge/Website-Visit-blue)](https://hmlendea.go.ro)
+[![Build Status](https://github.com/hmlendea/personal-presentation-website/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/personal-presentation-website/actions/workflows/dotnet.yml)
 [![License](https://img.shields.io/github/license/hmlendea/personal-presentation-website)](https://github.com/hmlendea/personal-presentation-website/blob/master/LICENSE)
 
 # Personal Presentation Website
@@ -269,15 +270,9 @@ dotnet test PersonalPresentationWebsite.slnx --collect:"XPlat Code Coverage" --r
 
 ### Release
 
-The repository includes `release.sh`, which delegates to the upstream deployment script used by the project maintainer.
+Publish a GitHub release with a semantic-version tag (for example `v2.0.0`); the `GitHub Release` workflow (`.github/workflows/github-release.yml`) then builds the release artefacts and attaches them to the release.
 
-```bash
-bash ./release.sh 2.0.0
-```
-
-This script downloads and executes an external release helper from `https://raw.githubusercontent.com/hmlendea/deployment-scripts/master/release/dotnet/10.0.sh`.
-
-**Note:** Piping into `bash` is an intensely controversial topic. Please review any external scripts before running them in your environment!
+The workflow derives the .NET version from `PersonalPresentationWebsite/PersonalPresentationWebsite.csproj` and validates that the tag is a semantic version. For each supported runtime identifier (`linux-arm`, `linux-arm64`, `linux-x64`, `osx-arm64`, `osx-x64`, `win-arm64`, `win-x64`) it publishes a self-contained release build with the version, assembly version, file version, and informational version set from the tag, removes gitignored data files and debug symbols, and packages the output as a `.zip` archive (or copies a lone binary, renamed to `personal-presentation-website_<version>_<runtime>`).
 
 ### Dependencies
 
@@ -301,17 +296,18 @@ This script downloads and executes an external release helper from `https://raw.
 
 ## ⚙️ GitHub Actions
 
-The repository uses a single workflow for continuous integration:
+The repository uses the following workflows:
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | [`.github/workflows/dotnet.yml`](.github/workflows/dotnet.yml) | Push or pull request to `master` | Restores, builds, and tests the .NET 10.0 project. |
+| [`.github/workflows/github-release.yml`](.github/workflows/github-release.yml) | Published release | Builds the self-contained release artefacts for all supported platforms and attaches them to the release. |
 
-The workflow runs on `ubuntu-latest`, installs the .NET 10.0 SDK, restores NuGet packages, builds the solution, and executes the unit and integration test projects.
+The `.NET` workflow runs on `ubuntu-latest`, installs the .NET 10.0 SDK, restores NuGet packages, builds the solution, and executes the unit and integration test projects. The `GitHub Release` workflow runs on `ubuntu-latest` with a matrix over all supported runtime identifiers, derives the .NET version from `PersonalPresentationWebsite/PersonalPresentationWebsite.csproj`, publishes each self-contained release artefact, and publishes it with `softprops/action-gh-release`.
 
 ## 🗂️ Project Structure
 
-The repository hosts the ASP.NET Core project, its unit and integration test projects, alongside the solution file, the release helper, and the editor configuration.
+The repository hosts the ASP.NET Core project, its unit and integration test projects, alongside the solution file and the editor configuration.
 
 ### Projects and Packages
 
